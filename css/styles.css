@@ -1,0 +1,633 @@
+/* ==========================================================================
+   KasTaruna — Design Tokens & Dark Fintech Stylesheet
+   Referensi: Obsidian Dark (#0B0B0F) + Kartu #141419 + Hero Accent #8B80F9
+   ========================================================================== */
+
+:root {
+  --kt-bg: #0b0b0f;
+  --kt-sidebar: #111116;
+  --kt-card: #141419;
+  --kt-card-hover: #191921;
+  --kt-elevated: #1c1c24;
+  --kt-border: #24242e;
+  --kt-border-strong: #323240;
+
+  --kt-accent: #8b80f9;
+  --kt-accent-hover: #7a6ef5;
+  --kt-accent-soft: rgba(139, 128, 249, 0.14);
+  --kt-accent-ink: #0d0d14;
+
+  --kt-text: #f4f4f8;
+  --kt-text-sec: #a6a6b8;
+  --kt-text-muted: #8e8ea1;
+
+  --kt-emerald: #34d399;
+  --kt-emerald-soft: rgba(52, 211, 153, 0.13);
+  --kt-rose: #f87171;
+  --kt-rose-soft: rgba(248, 113, 113, 0.13);
+  --kt-amber: #fbbf24;
+  --kt-amber-soft: rgba(251, 191, 36, 0.13);
+  --kt-sky: #60a5fa;
+  --kt-sky-soft: rgba(96, 165, 250, 0.14);
+  --kt-violet: #a78bfa;
+  --kt-violet-soft: rgba(167, 139, 250, 0.15);
+
+  --kt-radius: 16px;
+  --kt-radius-sm: 12px;
+  --kt-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--kt-bg);
+  color: var(--kt-text);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: var(--kt-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2a36;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3d3d4f;
+}
+
+/* Surfaces & Cards */
+.kt-card {
+  background: var(--kt-card);
+  border: 1px solid var(--kt-border);
+  border-radius: var(--kt-radius);
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.kt-card-interactive:hover {
+  border-color: var(--kt-border-strong);
+  background: var(--kt-card-hover);
+  transform: translateY(-1px);
+}
+
+.kt-hero-card {
+  background: var(--kt-accent);
+  color: var(--kt-accent-ink);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--kt-radius);
+  box-shadow: 0 14px 32px rgba(139, 128, 249, 0.22);
+}
+
+/* Navigation */
+.kt-sidebar {
+  background: var(--kt-sidebar);
+  border-right: 1px solid var(--kt-border);
+}
+
+.kt-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--kt-text-sec);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: left;
+}
+
+.kt-nav-item:hover {
+  color: var(--kt-text);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.kt-nav-item.active {
+  color: var(--kt-text);
+  background: var(--kt-accent-soft);
+  border-color: rgba(139, 128, 249, 0.3);
+}
+
+.kt-nav-item.active svg {
+  color: var(--kt-accent);
+}
+
+/* Mobile bottom nav */
+.kt-bottom-nav {
+  background: rgba(17, 17, 22, 0.96);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--kt-border);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.kt-bottom-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  min-height: 54px;
+  padding: 0.35rem 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--kt-text-muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.kt-bottom-item.active {
+  color: var(--kt-accent);
+}
+
+/* Inputs & Selects */
+.kt-input,
+.kt-select,
+.kt-textarea {
+  width: 100%;
+  background: var(--kt-elevated);
+  border: 1px solid var(--kt-border);
+  color: var(--kt-text);
+  border-radius: 11px;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.875rem;
+  font-family: inherit;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.kt-input::placeholder,
+.kt-textarea::placeholder {
+  color: var(--kt-text-muted);
+}
+
+.kt-input:focus,
+.kt-select:focus,
+.kt-textarea:focus {
+  outline: none;
+  border-color: var(--kt-accent);
+  box-shadow: 0 0 0 3px rgba(139, 128, 249, 0.2);
+}
+
+.kt-select option {
+  background: #181820;
+  color: var(--kt-text);
+}
+
+/* Buttons */
+.kt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.58rem 1rem;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.kt-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(139, 128, 249, 0.35);
+}
+
+.kt-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.kt-btn-primary {
+  background: var(--kt-accent);
+  color: var(--kt-accent-ink);
+}
+.kt-btn-primary:hover:not(:disabled) {
+  background: var(--kt-accent-hover);
+  transform: translateY(-1px);
+}
+
+.kt-btn-secondary {
+  background: var(--kt-elevated);
+  color: var(--kt-text);
+  border-color: var(--kt-border-strong);
+}
+.kt-btn-secondary:hover:not(:disabled) {
+  background: #252531;
+  border-color: #414155;
+}
+
+.kt-btn-danger {
+  background: var(--kt-rose-soft);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.3);
+}
+.kt-btn-danger:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.22);
+}
+
+.kt-btn-emerald {
+  background: var(--kt-emerald-soft);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.28);
+}
+.kt-btn-emerald:hover:not(:disabled) {
+  background: rgba(52, 211, 153, 0.22);
+}
+
+.kt-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--kt-elevated);
+  border: 1px solid var(--kt-border);
+  color: var(--kt-text-sec);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.kt-icon-btn:hover:not(:disabled) {
+  color: var(--kt-text);
+  border-color: var(--kt-border-strong);
+  background: #242430;
+}
+
+/* Badges */
+.kt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.kt-badge-emerald {
+  background: var(--kt-emerald-soft);
+  color: var(--kt-emerald);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+}
+.kt-badge-rose {
+  background: var(--kt-rose-soft);
+  color: var(--kt-rose);
+  border: 1px solid rgba(248, 113, 113, 0.25);
+}
+.kt-badge-amber {
+  background: var(--kt-amber-soft);
+  color: var(--kt-amber);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+}
+.kt-badge-accent {
+  background: var(--kt-accent-soft);
+  color: #b4abff;
+  border: 1px solid rgba(139, 128, 249, 0.3);
+}
+.kt-badge-neutral {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--kt-text-sec);
+  border: 1px solid var(--kt-border);
+}
+
+/* Quick Action Tile (Inspired by reference screenshot) */
+.kt-quick-action {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: var(--kt-elevated);
+  border: 1px solid var(--kt-border);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  width: 100%;
+}
+.kt-quick-action:hover {
+  border-color: var(--kt-border-strong);
+  background: #22222c;
+  transform: translateY(-1px);
+}
+.kt-quick-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Fluid Table Typography — readable multi-tier rows, NO forced ellipsis truncation */
+.kt-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.kt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(0.71rem, 1.3vw, 0.84rem);
+}
+
+.kt-table thead th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--kt-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: clamp(0.62rem, 1.05vw, 0.7rem);
+  padding: 0.75rem 0.7rem;
+  border-bottom: 1px solid var(--kt-border);
+  white-space: nowrap;
+}
+
+.kt-table tbody td {
+  padding: 0.82rem 0.7rem;
+  border-bottom: 1px solid rgba(36, 36, 46, 0.7);
+  vertical-align: top;
+  color: var(--kt-text);
+  line-height: 1.42;
+}
+
+.kt-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+.kt-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+.kt-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Modal & Backdrop */
+.kt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 10, 0.76);
+  backdrop-filter: blur(6px);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: ktFadeIn 0.16s ease;
+}
+
+.kt-modal {
+  background: #14141a;
+  border: 1px solid var(--kt-border-strong);
+  border-radius: 18px;
+  box-shadow: var(--kt-shadow);
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  animation: ktSlideUp 0.18s ease;
+}
+
+/* Toast Notification */
+.kt-toast-wrap {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: min(380px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.kt-toast {
+  pointer-events: auto;
+  background: #1a1a23;
+  border: 1px solid var(--kt-border-strong);
+  color: var(--kt-text);
+  border-radius: 13px;
+  padding: 0.78rem 1rem;
+  box-shadow: var(--kt-shadow);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.84rem;
+  animation: ktSlideDown 0.2s ease;
+}
+
+/* Skeleton Loader */
+.kt-skeleton {
+  background: linear-gradient(90deg, #1a1a23 25%, #23232f 50%, #1a1a23 75%);
+  background-size: 200% 100%;
+  animation: ktShimmer 1.3s ease-in-out infinite;
+  border-radius: 10px;
+}
+
+/* Spinner */
+.kt-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ktSpin 0.65s linear infinite;
+  display: inline-block;
+}
+
+/* Album card aspect */
+.kt-album-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  background: #1a1a22;
+}
+
+/* Settings Tab pills */
+.kt-tab-btn {
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--kt-text-sec);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+.kt-tab-btn:hover {
+  color: var(--kt-text);
+  background: rgba(255, 255, 255, 0.04);
+}
+.kt-tab-btn.active {
+  color: var(--kt-accent-ink);
+  background: var(--kt-accent);
+}
+
+/* Login gradient accent glow */
+.kt-login-glow {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(139, 128, 249, 0.18), transparent 42%),
+    radial-gradient(circle at 82% 85%, rgba(52, 211, 153, 0.10), transparent 45%),
+    var(--kt-bg);
+}
+
+/* Animations */
+@keyframes ktFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ktSlideUp {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ktSlideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ktShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@keyframes ktSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Reduce motion respect */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   PRINT MODE (@media print) — LPJ Resmi Putih Bersih Hemat Tinta
+   ========================================================================== */
+.kt-print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 12mm 14mm 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 11px !important;
+    overflow: visible !important;
+  }
+
+  .kt-no-print,
+  #loginView,
+  #sidebar,
+  #topbar,
+  #mobileBottomNav,
+  #mobileDrawerBackdrop,
+  #modalRoot,
+  #toastRoot,
+  #lightboxRoot {
+    display: none !important;
+  }
+
+  #appShell,
+  #mainContainer,
+  #viewContainer {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  .kt-print-only {
+    display: block !important;
+  }
+
+  .kt-print-sheet {
+    display: block !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .kt-print-kpi {
+    background: #f9fafb !important;
+    border: 1px solid #d1d5db !important;
+    color: #111827 !important;
+    border-radius: 8px !important;
+    padding: 10px 12px !important;
+  }
+
+  .kt-print-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 9.5px !important;
+  }
+  .kt-print-table th,
+  .kt-print-table td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 5px 6px !important;
+    color: #111827 !important;
+    background: #ffffff !important;
+    vertical-align: top !important;
+  }
+  .kt-print-table th {
+    background: #f1f5f9 !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+  }
+
+  .kt-print-chart-box {
+    border: 1px solid #d1d5db !important;
+    border-radius: 8px !important;
+    padding: 8px !important;
+    background: #ffffff !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .kt-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
