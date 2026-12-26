@@ -48,9 +48,35 @@
   <div id="toastRoot" class="kt-toast-wrap" aria-live="polite" aria-atomic="true"></div>
 
   <!-- ===================================================================== -->
-  <!-- LOGIN VIEW                                                             -->
+  <!-- BOOT SPLASH (Mencegah flash halaman login saat refresh sesi aktif)     -->
   <!-- ===================================================================== -->
-  <section id="loginView" class="min-h-screen kt-login-glow flex items-center justify-center p-4">
+  <section id="bootSplash" class="min-h-screen kt-login-glow flex items-center justify-center p-6">
+    <div class="flex flex-col items-center text-center gap-4 max-w-xs">
+      <div class="w-12 h-12 rounded-2xl bg-[#8B80F9] text-[#0D0D14] flex items-center justify-center shadow-lg shadow-[#8B80F9]/25">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+          <path d="M2 17l10 5 10-5"></path>
+          <path d="M2 12l10 5 10-5"></path>
+        </svg>
+      </div>
+      <div id="bootLoadingBox" class="flex flex-col items-center gap-2.5">
+        <span class="kt-spinner text-[#8B80F9]" style="width:22px;height:22px;border-width:2.5px;" aria-hidden="true"></span>
+        <p class="text-xs font-medium text-[#A6A6B8]">Memuat sesi Anda...</p>
+      </div>
+      <div id="bootErrorBox" class="hidden space-y-3">
+        <p id="bootErrorText" class="text-xs text-[#FCA5A5] leading-relaxed"></p>
+        <div class="flex items-center justify-center gap-2">
+          <button type="button" id="bootRetryBtn" class="kt-btn kt-btn-primary text-xs py-2 px-4">Coba Lagi</button>
+          <button type="button" id="bootToLoginBtn" class="kt-btn kt-btn-secondary text-xs py-2 px-4">Ke Login</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIN VIEW (hidden default agar tidak berkedip saat refresh)           -->
+  <!-- ===================================================================== -->
+  <section id="loginView" class="hidden min-h-screen kt-login-glow flex items-center justify-center p-4">
     <div class="w-full max-w-[430px]">
       <!-- Brand Header -->
       <div class="flex items-center justify-center gap-3 mb-7">
