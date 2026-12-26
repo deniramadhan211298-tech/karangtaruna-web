@@ -11,7 +11,8 @@ window.KTState = (function () {
     config: {
       appName: 'KasTaruna',
       orgName: 'Karang Taruna',
-      orgSubtitle: ''
+      orgSubtitle: '',
+      logoUrl: ''
     },
     hasImgbbKey: false,
     events: [],

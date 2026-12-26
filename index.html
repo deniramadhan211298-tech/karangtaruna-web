@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0B0B0F" />
+  <link id="appFavicon" rel="icon" href="" />
   <title>KasTaruna — Keuangan & Dokumentasi Karang Taruna</title>
 
   <!-- Fonts: Plus Jakarta Sans -->
@@ -53,7 +54,7 @@
     <div class="w-full max-w-[430px]">
       <!-- Brand Header -->
       <div class="flex items-center justify-center gap-3 mb-7">
-        <div class="w-11 h-11 rounded-2xl bg-[#8B80F9] text-[#0D0D14] flex items-center justify-center shadow-lg shadow-[#8B80F9]/25">
+        <div id="loginLogoBox" class="w-11 h-11 rounded-2xl bg-[#8B80F9] text-[#0D0D14] flex items-center justify-center shadow-lg shadow-[#8B80F9]/25 overflow-hidden flex-shrink-0">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
             <path d="M2 17l10 5 10-5"></path>
@@ -143,7 +144,7 @@
     <!-- DESKTOP SIDEBAR -->
     <aside id="sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 kt-sidebar z-30">
       <div class="flex items-center gap-3 px-5 py-5 border-b border-[#24242E]">
-        <div class="w-9 h-9 rounded-xl bg-[#8B80F9] text-[#0D0D14] flex items-center justify-center flex-shrink-0">
+        <div id="sidebarLogoBox" class="w-9 h-9 rounded-xl bg-[#8B80F9] text-[#0D0D14] flex items-center justify-center flex-shrink-0 overflow-hidden">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
             <path d="M2 17l10 5 10-5"></path>
@@ -246,7 +247,7 @@
         <div class="px-4 sm:px-6 py-3 flex flex-wrap items-center gap-3 justify-between">
           <!-- Left: Mobile brand + greeting -->
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="lg:hidden w-8 h-8 rounded-lg bg-[#8B80F9] text-[#0D0D14] flex items-center justify-center flex-shrink-0">
+            <div id="mobileHeaderLogoBox" class="lg:hidden w-8 h-8 rounded-lg bg-[#8B80F9] text-[#0D0D14] flex items-center justify-center flex-shrink-0 overflow-hidden">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
                 <path d="M2 17l10 5 10-5"></path>

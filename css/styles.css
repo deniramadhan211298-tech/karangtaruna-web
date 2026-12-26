@@ -161,19 +161,44 @@ body {
   color: var(--kt-accent);
 }
 
-/* Inputs & Selects */
+/* Inputs & Selects (iOS Safari safe — anti date-input overflow) */
 .kt-input,
 .kt-select,
 .kt-textarea {
+  display: block;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   background: var(--kt-elevated);
   border: 1px solid var(--kt-border);
   color: var(--kt-text);
   border-radius: 11px;
   padding: 0.6rem 0.85rem;
   font-size: 0.875rem;
+  line-height: 1.35;
   font-family: inherit;
+  -webkit-appearance: none;
+  appearance: none;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+input[type="date"].kt-input {
+  min-height: 41px;
+  padding-right: 0.7rem;
+  color-scheme: dark;
+}
+
+.kt-select {
+  padding-right: 2.1rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a6a6b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 15px 15px;
+}
+
+.kt-modal .grid > * {
+  min-width: 0;
 }
 
 .kt-input::placeholder,
@@ -535,9 +560,10 @@ body {
 }
 
 @media print {
+  /* Margin 0 menyembunyikan header/footer otomatis browser (judul, tanggal, URL, 1/1) */
   @page {
     size: A4 portrait;
-    margin: 12mm 12mm 14mm 12mm;
+    margin: 0;
   }
 
   html,
@@ -546,6 +572,8 @@ body {
     color: #111827 !important;
     font-size: 11px !important;
     overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .kt-no-print,
@@ -582,7 +610,8 @@ body {
     color: #111827 !important;
     border: 0 !important;
     box-shadow: none !important;
-    padding: 0 !important;
+    padding: 12mm 12mm 14mm 12mm !important;
+    box-sizing: border-box !important;
   }
 
   .kt-print-kpi {

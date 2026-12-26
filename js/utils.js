@@ -170,6 +170,58 @@ window.KTUtils = (function () {
     });
   }
 
+  /**
+   * Kompresi logo aplikasi dengan mempertahankan transparansi PNG/WebP (maks 256px).
+   */
+  function compressLogoFile(file) {
+    var maxSide = 256;
+    return new Promise(function (resolve, reject) {
+      if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+        reject(new Error('File logo harus berupa gambar (PNG, JPG, WebP).'));
+        return;
+      }
+      var originalKb = Math.max(1, Math.round(file.size / 1024));
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('Gagal membaca file logo.')); };
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('Format logo tidak dapat diproses browser.')); };
+        img.onload = function () {
+          var srcW = img.naturalWidth || img.width;
+          var srcH = img.naturalHeight || img.height;
+          var scale = Math.min(1, maxSide / Math.max(srcW, srcH));
+          var targetW = Math.max(1, Math.round(srcW * scale));
+          var targetH = Math.max(1, Math.round(srcH * scale));
+
+          var canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          var ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, targetW, targetH);
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+
+          var dataUrl = canvas.toDataURL('image/webp', 0.88);
+          var mime = 'image/webp';
+          if (!dataUrl || dataUrl.indexOf('data:image/webp') !== 0) {
+            dataUrl = canvas.toDataURL('image/png');
+            mime = 'image/png';
+          }
+          var approxBytes = Math.round(((dataUrl.length - dataUrl.indexOf(',') - 1) * 3) / 4);
+          resolve({
+            dataUrl: dataUrl,
+            mimeType: mime,
+            width: targetW,
+            height: targetH,
+            originalKb: originalKb,
+            compressedKb: Math.max(1, Math.round(approxBytes / 1024))
+          });
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function debounce(fn, wait) {
     var timer = null;
     return function () {
@@ -200,6 +252,7 @@ window.KTUtils = (function () {
     buildWhatsAppUrl: buildWhatsAppUrl,
     downloadCsv: downloadCsv,
     compressImageFile: compressImageFile,
+    compressLogoFile: compressLogoFile,
     debounce: debounce,
     initials: initials
   };

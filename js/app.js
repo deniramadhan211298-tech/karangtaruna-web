@@ -82,10 +82,42 @@
     dot.className = 'w-2 h-2 rounded-full ' + (configured ? 'bg-[#34D399]' : 'bg-[#FBBF24]');
   }
 
+  function defaultLogoSvg(size) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M12 2L2 7l10 5 10-5-10-5z"></path>' +
+      '<path d="M2 17l10 5 10-5"></path>' +
+      '<path d="M2 12l10 5 10-5"></path>' +
+    '</svg>';
+  }
+
+  function applyLogoSlot(el, logoUrl, svgSize) {
+    if (!el) return;
+    if (logoUrl && /^https?:\/\//i.test(logoUrl)) {
+      el.classList.remove('bg-[#8B80F9]', 'text-[#0D0D14]');
+      el.classList.add('bg-[#1C1C24]', 'border', 'border-[#2E2E3A]');
+      el.innerHTML = '';
+      var img = document.createElement('img');
+      img.src = logoUrl;
+      img.alt = 'Logo Aplikasi';
+      img.className = 'w-full h-full object-contain p-0.5';
+      img.addEventListener('error', function () {
+        el.classList.remove('bg-[#1C1C24]', 'border', 'border-[#2E2E3A]');
+        el.classList.add('bg-[#8B80F9]', 'text-[#0D0D14]');
+        el.innerHTML = defaultLogoSvg(svgSize);
+      });
+      el.appendChild(img);
+    } else {
+      el.classList.remove('bg-[#1C1C24]', 'border', 'border-[#2E2E3A]');
+      el.classList.add('bg-[#8B80F9]', 'text-[#0D0D14]');
+      el.innerHTML = defaultLogoSvg(svgSize);
+    }
+  }
+
   function applyBrandingAndUser() {
     var cfg = State.data.config || {};
     var appName = cfg.appName || 'KasTaruna';
     var orgName = cfg.orgName || 'Karang Taruna';
+    var logoUrl = cfg.logoUrl || '';
     var u = State.data.user || { nama: 'Pengurus', role: 'Bendahara' };
 
     document.title = appName + ' — ' + orgName;
@@ -98,6 +130,15 @@
     $('sidebarUserAvatar').textContent = Utils.initials(u.nama);
     $('drawerUserName').textContent = u.nama;
     $('drawerUserRole').textContent = u.role + ' • ' + orgName;
+
+    applyLogoSlot($('loginLogoBox'), logoUrl, 24);
+    applyLogoSlot($('sidebarLogoBox'), logoUrl, 20);
+    applyLogoSlot($('mobileHeaderLogoBox'), logoUrl, 17);
+
+    var fav = $('appFavicon');
+    if (fav) {
+      fav.href = (logoUrl && /^https?:\/\//i.test(logoUrl)) ? logoUrl : '';
+    }
   }
 
   function renderEventDropdown() {
@@ -314,6 +355,11 @@
           State.data.config = res.data;
           $('loginAppName').textContent = res.data.appName || 'KasTaruna';
           $('loginOrgName').textContent = res.data.orgName || 'Karang Taruna';
+          applyLogoSlot($('loginLogoBox'), res.data.logoUrl || '', 24);
+          var fav = $('appFavicon');
+          if (fav && res.data.logoUrl && /^https?:\/\//i.test(res.data.logoUrl)) {
+            fav.href = res.data.logoUrl;
+          }
         }
       })
       .catch(function () {
@@ -772,7 +818,7 @@
 
     var body =
       '<form id="trxForm" class="space-y-3.5" novalidate>' +
-        '<div class="grid grid-cols-2 gap-3">' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
           '<div>' +
             '<label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Tanggal</label>' +
             '<input id="fTrxTanggal" type="date" class="kt-input" value="' + esc(tanggal) + '" required />' +
@@ -782,7 +828,7 @@
             '<input id="fTrxHari" type="text" class="kt-input opacity-80" value="' + esc(Utils.getHariIndo(tanggal)) + '" readonly />' +
           '</div>' +
         '</div>' +
-        '<div class="grid grid-cols-2 gap-3">' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
           '<div>' +
             '<label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Jenis Transaksi</label>' +
             '<select id="fTrxJenis" class="kt-select">' +
@@ -799,7 +845,7 @@
           '<label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Keterangan</label>' +
           '<textarea id="fTrxKet" rows="2" class="kt-textarea" placeholder="Contoh: Pembelian konsumsi rapat / Donasi 2 dus air mineral" required>' + esc(isEdit ? existing.keterangan : '') + '</textarea>' +
         '</div>' +
-        '<div class="grid grid-cols-2 gap-3">' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
           '<div>' +
             '<label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Nominal (Rp)</label>' +
             '<input id="fTrxNominal" type="number" min="0" step="500" class="kt-input tabular-nums" value="' + esc(nominal) + '" placeholder="0" required />' +
@@ -1231,11 +1277,11 @@
         bodyHtml:
           '<form id="cclForm" class="space-y-3.5" novalidate>' +
             wargaFieldHtml +
-            '<div class="grid grid-cols-2 gap-3">' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
               '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Tanggal Bayar</label><input id="fCclTanggal" type="date" class="kt-input" value="' + esc(initTgl) + '" required /></div>' +
               '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Metode</label><select id="fCclMetode" class="kt-select">' + metodeOpts + '</select></div>' +
             '</div>' +
-            '<div class="grid grid-cols-2 gap-3">' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
               '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Nominal Bayar (Rp)</label><input id="fCclNominal" type="number" min="1" step="500" class="kt-input tabular-nums" value="' + esc(initNom) + '" placeholder="contoh: 15000" required /></div>' +
               '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Target Iuran Event</label><input id="fCclTarget" type="number" min="0" step="1000" class="kt-input tabular-nums" value="' + esc(initTarget) + '" required /></div>' +
             '</div>' +
@@ -1645,22 +1691,27 @@
     $('viewContainer').innerHTML =
       // ON-SCREEN CONTROLS (Hidden on print)
       '<div class="kt-no-print">' +
-        '<div class="kt-card p-4 mb-4 flex flex-wrap items-end justify-between gap-3">' +
-          '<div class="flex flex-wrap items-end gap-2.5">' +
-            '<div><label class="block text-[11px] font-semibold text-[#A6A6B8] mb-1">Dari Tanggal</label><input id="lapDateFrom" type="date" class="kt-input text-xs" value="' + esc(f.dateFrom) + '" /></div>' +
-            '<div><label class="block text-[11px] font-semibold text-[#A6A6B8] mb-1">Sampai Tanggal</label><input id="lapDateTo" type="date" class="kt-input text-xs" value="' + esc(f.dateTo) + '" /></div>' +
-            '<button type="button" class="kt-btn kt-btn-secondary text-xs py-2.5" data-action="apply-lap-filter">Terapkan</button>' +
-            '<button type="button" class="kt-btn kt-btn-secondary text-xs py-2.5" data-action="reset-lap-filter">Reset</button>' +
+        '<div class="kt-card p-4 mb-4 flex flex-col lg:flex-row lg:items-end justify-between gap-3">' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-end gap-2.5 w-full lg:w-auto">' +
+            '<div class="min-w-0"><label class="block text-[11px] font-semibold text-[#A6A6B8] mb-1">Dari Tanggal</label><input id="lapDateFrom" type="date" class="kt-input text-xs" value="' + esc(f.dateFrom) + '" /></div>' +
+            '<div class="min-w-0"><label class="block text-[11px] font-semibold text-[#A6A6B8] mb-1">Sampai Tanggal</label><input id="lapDateTo" type="date" class="kt-input text-xs" value="' + esc(f.dateTo) + '" /></div>' +
+            '<div class="flex gap-2 sm:col-span-2 lg:col-span-1">' +
+              '<button type="button" class="kt-btn kt-btn-secondary text-xs py-2.5 flex-1 lg:flex-initial" data-action="apply-lap-filter">Terapkan</button>' +
+              '<button type="button" class="kt-btn kt-btn-secondary text-xs py-2.5 flex-1 lg:flex-initial" data-action="reset-lap-filter">Reset</button>' +
+            '</div>' +
           '</div>' +
           '<div class="flex items-center gap-2">' +
-            '<button type="button" class="kt-btn kt-btn-secondary" data-action="export-lap-csv">' + I.download + '<span>Export CSV</span></button>' +
-            '<button type="button" class="kt-btn kt-btn-primary" data-action="print-lpj">' + I.printer + '<span>Cetak / Simpan PDF</span></button>' +
+            '<button type="button" class="kt-btn kt-btn-secondary flex-1 sm:flex-initial" data-action="export-lap-csv">' + I.download + '<span>Export CSV</span></button>' +
+            '<button type="button" class="kt-btn kt-btn-primary flex-1 sm:flex-initial" data-action="print-lpj">' + I.printer + '<span>Cetak / Simpan PDF</span></button>' +
           '</div>' +
         '</div>' +
 
         // On-screen preview card
         '<div class="kt-card p-5 mb-4">' +
           '<div class="text-center border-b border-[#24242E] pb-4 mb-4">' +
+            (cfg.logoUrl && /^https?:\/\//i.test(cfg.logoUrl)
+              ? '<img src="' + esc(cfg.logoUrl) + '" alt="Logo" class="w-12 h-12 object-contain mx-auto mb-2 rounded-lg" />'
+              : '') +
             '<div class="text-xs uppercase tracking-widest text-[#8B80F9] font-bold">Laporan Pertanggungjawaban Keuangan</div>' +
             '<h3 class="text-xl font-extrabold text-white mt-1">' + esc(ev.nama) + '</h3>' +
             '<p class="text-xs text-[#A6A6B8] mt-0.5">' + esc(cfg.orgName || '') + (cfg.orgSubtitle ? ' • ' + esc(cfg.orgSubtitle) : '') + ' • ' + esc(periodeText) + '</p>' +
@@ -1689,12 +1740,17 @@
 
       // PRINT-ONLY OFFICIAL WHITE LPJ SHEET
       '<div class="kt-print-only kt-print-sheet">' +
-        '<div style="text-align:center;border-bottom:2px solid #111827;padding-bottom:10px;margin-bottom:14px;">' +
-          '<div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#334155;">' + esc(cfg.orgName || 'Karang Taruna') + '</div>' +
-          (cfg.orgSubtitle ? '<div style="font-size:10px;color:#475569;margin-top:2px;">' + esc(cfg.orgSubtitle) + '</div>' : '') +
-          '<div style="font-size:16px;font-weight:800;color:#0f172a;margin-top:6px;">LAPORAN PERTANGGUNGJAWABAN KEUANGAN</div>' +
-          '<div style="font-size:12px;font-weight:600;color:#1e293b;margin-top:2px;">' + esc(ev.nama) + ' — ' + esc(periodeText) + '</div>' +
-          '<div style="font-size:9.5px;color:#64748b;margin-top:3px;">Dicetak pada: ' + esc(data.printedAt || Utils.todayIso()) + ' • Oleh: ' + esc((State.data.user && State.data.user.nama) || '-') + '</div>' +
+        '<div style="display:flex;align-items:center;justify-content:center;gap:12px;border-bottom:2px solid #111827;padding-bottom:10px;margin-bottom:14px;">' +
+          (cfg.logoUrl && /^https?:\/\//i.test(cfg.logoUrl)
+            ? '<img src="' + esc(cfg.logoUrl) + '" alt="Logo" style="width:52px;height:52px;object-fit:contain;flex-shrink:0;" />'
+            : '') +
+          '<div style="text-align:center;">' +
+            '<div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#334155;">' + esc(cfg.orgName || 'Karang Taruna') + '</div>' +
+            (cfg.orgSubtitle ? '<div style="font-size:10px;color:#475569;margin-top:2px;">' + esc(cfg.orgSubtitle) + '</div>' : '') +
+            '<div style="font-size:16px;font-weight:800;color:#0f172a;margin-top:5px;">LAPORAN PERTANGGUNGJAWABAN KEUANGAN</div>' +
+            '<div style="font-size:12px;font-weight:600;color:#1e293b;margin-top:2px;">' + esc(ev.nama) + ' — ' + esc(periodeText) + '</div>' +
+            '<div style="font-size:9.5px;color:#64748b;margin-top:3px;">Dicetak pada: ' + esc(data.printedAt || Utils.todayIso()) + ' • Oleh: ' + esc((State.data.user && State.data.user.nama) || '-') + '</div>' +
+          '</div>' +
         '</div>' +
 
         '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;" class="kt-avoid-break">' +
@@ -1731,8 +1787,22 @@
     var doughImg = $('printDoughnutImg');
     if (barImg) barImg.src = Charts.makeLightChartSnapshot('bar', d.kpi || {});
     if (doughImg) doughImg.src = Charts.makeLightChartSnapshot('doughnut', d.kategoriBreakdown || []);
+
+    // Kosongkan sementara document.title agar browser tidak mencetak "appName — orgName" di atas kop surat
+    var originalTitle = document.title;
+    var restored = false;
+    function restoreTitle() {
+      if (restored) return;
+      restored = true;
+      document.title = originalTitle;
+      window.removeEventListener('afterprint', restoreTitle);
+    }
+    window.addEventListener('afterprint', restoreTitle);
+    document.title = '';
+
     setTimeout(function () {
       window.print();
+      setTimeout(restoreTitle, 1500);
     }, 180);
   }
 
@@ -1879,29 +1949,123 @@
   }
 
   function paintSettingsApi(tabsHtml, s) {
+    var hasLogo = !!(s.logoUrl && /^https?:\/\//i.test(s.logoUrl));
+    var logoPreviewHtml = hasLogo
+      ? '<img src="' + esc(s.logoUrl) + '" alt="Logo saat ini" class="w-full h-full object-contain p-1" />'
+      : defaultLogoSvg(28);
+
     $('viewContainer').innerHTML = tabsHtml +
-      '<div class="kt-card p-5 max-w-2xl">' +
-        '<h4 class="text-sm font-bold text-white mb-1">Identitas Organisasi &amp; API Key ImgBB</h4>' +
-        '<p class="text-xs text-[#8E8EA1] mb-4">Disimpan aman di <code class="px-1 py-0.5 rounded bg-black/40 text-[#A6A6B8]">PropertiesService</code> backend Google Apps Script (tidak terekspos ke browser).</p>' +
-        '<form id="adminSettingsForm" class="space-y-4">' +
-          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
-            '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Nama Aplikasi</label><input id="fSetAppName" class="kt-input" value="' + esc(s.appName || '') + '" required /></div>' +
-            '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Nama Karang Taruna</label><input id="fSetOrgName" class="kt-input" value="' + esc(s.orgName || '') + '" required /></div>' +
-          '</div>' +
-          '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Subjudul / Alamat Kop LPJ</label><input id="fSetSubtitle" class="kt-input" value="' + esc(s.orgSubtitle || '') + '" placeholder="Contoh: Sekretariat RT 05 / RW 02" /></div>' +
-          '<div class="pt-3 border-t border-[#24242E]">' +
-            '<label class="block text-xs font-semibold text-[#A6A6B8] mb-1">ImgBB API Key (Free Tier)</label>' +
-            '<div class="text-[11px] mb-2 ' + (s.hasImgbbKey ? 'text-[#34D399]' : 'text-[#FBBF24]') + '">' +
-              (s.hasImgbbKey ? 'Tersimpan aktif: ' + esc(s.imgbbKeyMask) : 'Belum diatur — dapatkan gratis di https://api.imgbb.com/') +
+      '<div class="kt-card p-5 max-w-2xl space-y-5">' +
+        // Bagian Logo Aplikasi
+        '<div>' +
+          '<h4 class="text-sm font-bold text-white mb-1">Logo Aplikasi</h4>' +
+          '<p class="text-xs text-[#8E8EA1] mb-3">Tampil di halaman Login, Sidebar, Header HP, Favicon tab, dan Kop Surat LPJ.</p>' +
+          '<div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-[#1C1C24] border border-[#2E2E3A]">' +
+            '<div id="settingsLogoPreview" class="w-16 h-16 rounded-2xl ' + (hasLogo ? 'bg-[#141419] border border-[#323240]' : 'bg-[#8B80F9] text-[#0D0D14]') + ' flex items-center justify-center overflow-hidden flex-shrink-0">' +
+              logoPreviewHtml +
             '</div>' +
-            '<input id="fSetImgbb" type="password" class="kt-input" placeholder="Kosongkan jika tidak ingin mengubah API Key" autocomplete="off" />' +
+            '<div class="flex-1 min-w-0 space-y-2">' +
+              '<div class="flex flex-wrap gap-2">' +
+                '<label for="fLogoFileInput" class="kt-btn kt-btn-secondary text-xs cursor-pointer">' + I.upload + '<span>Upload File Logo</span></label>' +
+                '<input id="fLogoFileInput" type="file" accept="image/*" class="hidden" />' +
+                (hasLogo ? '<button type="button" id="fResetLogoBtn" class="kt-btn kt-btn-danger text-xs">Reset Default</button>' : '') +
+              '</div>' +
+              '<p id="fLogoStatus" class="text-[11px] text-[#8E8EA1]">Upload PNG/WebP transparan (dikompres otomatis maks 256px ke ImgBB) atau isi URL HTTPS di bawah.</p>' +
+            '</div>' +
           '</div>' +
-          '<div class="flex flex-wrap gap-2 pt-2">' +
-            '<button type="submit" id="fSetSubmit" class="kt-btn kt-btn-primary">Simpan Pengaturan</button>' +
-            (s.hasImgbbKey ? '<button type="button" id="fSetClearImgbb" class="kt-btn kt-btn-danger">Hapus API Key</button>' : '') +
-          '</div>' +
-        '</form>' +
+        '</div>' +
+
+        '<div class="border-t border-[#24242E] pt-5">' +
+          '<h4 class="text-sm font-bold text-white mb-1">Identitas Organisasi &amp; API Key ImgBB</h4>' +
+          '<p class="text-xs text-[#8E8EA1] mb-4">Disimpan aman di <code class="px-1 py-0.5 rounded bg-black/40 text-[#A6A6B8]">PropertiesService</code> backend Google Apps Script (tidak terekspos ke browser).</p>' +
+          '<form id="adminSettingsForm" class="space-y-4">' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Nama Aplikasi</label><input id="fSetAppName" class="kt-input" value="' + esc(s.appName || '') + '" required /></div>' +
+              '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Nama Karang Taruna</label><input id="fSetOrgName" class="kt-input" value="' + esc(s.orgName || '') + '" required /></div>' +
+            '</div>' +
+            '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Subjudul / Alamat Kop LPJ</label><input id="fSetSubtitle" class="kt-input" value="' + esc(s.orgSubtitle || '') + '" placeholder="Contoh: Sekretariat RT 05 / RW 02" /></div>' +
+            '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">URL Logo Aplikasi (Opsional / Hasil Upload)</label><input id="fSetLogoUrl" type="url" class="kt-input text-xs" value="' + esc(s.logoUrl || '') + '" placeholder="https://i.ibb.co/.../logo.png" /></div>' +
+            '<div class="pt-3 border-t border-[#24242E]">' +
+              '<label class="block text-xs font-semibold text-[#A6A6B8] mb-1">ImgBB API Key (Free Tier)</label>' +
+              '<div class="text-[11px] mb-2 ' + (s.hasImgbbKey ? 'text-[#34D399]' : 'text-[#FBBF24]') + '">' +
+                (s.hasImgbbKey ? 'Tersimpan aktif: ' + esc(s.imgbbKeyMask) : 'Belum diatur — dapatkan gratis di https://api.imgbb.com/') +
+              '</div>' +
+              '<input id="fSetImgbb" type="password" class="kt-input" placeholder="Kosongkan jika tidak ingin mengubah API Key" autocomplete="off" />' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-2 pt-2">' +
+              '<button type="submit" id="fSetSubmit" class="kt-btn kt-btn-primary">Simpan Pengaturan</button>' +
+              (s.hasImgbbKey ? '<button type="button" id="fSetClearImgbb" class="kt-btn kt-btn-danger">Hapus API Key</button>' : '') +
+            '</div>' +
+          '</form>' +
+        '</div>' +
       '</div>';
+
+    // Upload logo langsung via Canvas -> ImgBB backend
+    var logoInput = $('fLogoFileInput');
+    var logoStatus = $('fLogoStatus');
+    logoInput.addEventListener('change', function () {
+      var file = logoInput.files && logoInput.files[0];
+      if (!file) return;
+      logoStatus.className = 'text-[11px] text-[#A6A6B8]';
+      logoStatus.textContent = 'Mengompres & mengunggah logo...';
+      Utils.compressLogoFile(file)
+        .then(function (comp) {
+          return Api.call('uploadAppLogo', {
+            imageBase64: comp.dataUrl,
+            mimeType: comp.mimeType
+          }, { timeoutMs: 35000 }).then(function (res) {
+            return { res: res, comp: comp };
+          });
+        })
+        .then(function (pack) {
+          var data = pack.res.data;
+          State.data.cache.adminSettings = data;
+          State.data.config = {
+            appName: data.appName,
+            orgName: data.orgName,
+            orgSubtitle: data.orgSubtitle,
+            logoUrl: data.logoUrl || ''
+          };
+          State.invalidate('laporan');
+          applyBrandingAndUser();
+          Ui.toast('Logo berhasil diperbarui (' + pack.comp.originalKb + ' KB → ' + pack.comp.compressedKb + ' KB).', 'success');
+          paintSettingsApi(tabsHtml, data);
+        })
+        .catch(function (err) {
+          logoStatus.className = 'text-[11px] text-[#FCA5A5]';
+          logoStatus.textContent = err.message || 'Gagal upload logo.';
+          Ui.toast(err.message || 'Gagal upload logo.', 'error');
+        });
+    });
+
+    var resetLogoBtn = $('fResetLogoBtn');
+    if (resetLogoBtn) {
+      resetLogoBtn.addEventListener('click', function () {
+        Ui.confirmDialog({
+          title: 'Reset Logo Default',
+          message: 'Kembalikan logo aplikasi ke ikon bawaan KasTaruna?',
+          confirmText: 'Ya, Reset',
+          danger: true
+        }).then(function (ok) {
+          if (!ok) return;
+          Api.call('saveAdminSettings', { clearLogo: true })
+            .then(function (res) {
+              State.data.cache.adminSettings = res.data;
+              State.data.config = {
+                appName: res.data.appName,
+                orgName: res.data.orgName,
+                orgSubtitle: res.data.orgSubtitle,
+                logoUrl: ''
+              };
+              State.invalidate('laporan');
+              applyBrandingAndUser();
+              Ui.toast('Logo dikembalikan ke default.', 'info');
+              paintSettingsApi(tabsHtml, res.data);
+            })
+            .catch(function (err) { Ui.toast(err.message, 'error'); });
+        });
+      });
+    }
 
     $('adminSettingsForm').addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -1911,6 +2075,7 @@
         appName: $('fSetAppName').value.trim(),
         orgName: $('fSetOrgName').value.trim(),
         orgSubtitle: $('fSetSubtitle').value.trim(),
+        logoUrl: $('fSetLogoUrl').value.trim(),
         imgbbApiKey: $('fSetImgbb').value.trim()
       })
         .then(function (res) {
@@ -1919,7 +2084,8 @@
           State.data.config = {
             appName: res.data.appName,
             orgName: res.data.orgName,
-            orgSubtitle: res.data.orgSubtitle
+            orgSubtitle: res.data.orgSubtitle,
+            logoUrl: res.data.logoUrl || ''
           };
           State.invalidate('laporan');
           applyBrandingAndUser();
@@ -2026,7 +2192,7 @@
       bodyHtml:
         '<form id="eventForm" class="space-y-3">' +
           '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Nama Event / Kantong Kas</label><input id="fEvNama" class="kt-input" value="' + esc(isEdit ? existing.nama : '') + '" placeholder="Contoh: HUT RI Ke-82 2027" required /></div>' +
-          '<div class="grid grid-cols-2 gap-3">' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
             '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Tipe</label><select id="fEvTipe" class="kt-select"><option value="Event"' + (isEdit && existing.tipe === 'Event' ? ' selected' : '') + '>Event</option><option value="Rutin"' + (isEdit && existing.tipe === 'Rutin' ? ' selected' : '') + '>Rutin</option></select></div>' +
             '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Periode</label><input id="fEvPeriode" class="kt-input" value="' + esc(isEdit ? existing.periode : '') + '" placeholder="Agustus 2027" required /></div>' +
           '</div>' +
@@ -2073,7 +2239,7 @@
       bodyHtml:
         '<form id="userForm" class="space-y-3">' +
           '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Nama Lengkap</label><input id="fUsrNama" class="kt-input" value="' + esc(isEdit ? existing.nama : '') + '" required /></div>' +
-          '<div class="grid grid-cols-2 gap-3">' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
             '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Username</label><input id="fUsrName" class="kt-input" value="' + esc(isEdit ? existing.username : '') + '" placeholder="tanpa spasi" required /></div>' +
             '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Role</label><select id="fUsrRole" class="kt-select"><option value="Bendahara"' + (isEdit && existing.role === 'Bendahara' ? ' selected' : '') + '>Bendahara</option><option value="Admin"' + (isEdit && existing.role === 'Admin' ? ' selected' : '') + '>Admin</option></select></div>' +
           '</div>' +
