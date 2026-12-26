@@ -790,7 +790,7 @@
 
         rowsHtml +=
           '<tr>' +
-            '<td class="tabular-nums font-semibold text-[#A6A6B8]">' + esc(t.noUrut) + '<div class="text-[10px] text-[#8E8EA1] font-normal">' + esc(t.id) + '</div></td>' +
+            '<td class="tabular-nums font-semibold text-[#A6A6B8] whitespace-nowrap">' + esc(t.noUrut) + '<div class="text-[10px] text-[#8E8EA1] font-normal whitespace-nowrap">' + esc(t.id) + '</div></td>' +
             '<td><div class="font-medium text-white whitespace-nowrap">' + esc(Utils.formatTanggalIndo(t.tanggal)) + '</div><div class="text-[10px] text-[#8E8EA1]">' + esc(t.hari) + '</div></td>' +
             '<td class="min-w-[160px]"><div class="font-medium text-white">' + esc(t.keterangan) + '</div>' + lockBadge + '</td>' +
             '<td><span class="kt-badge ' + (isIn ? 'kt-badge-emerald' : 'kt-badge-rose') + '">' + esc(t.kategori) + '</span></td>' +
@@ -804,33 +804,48 @@
     }
 
     $('viewContainer').innerHTML =
-      // Toolbar actions
-      '<div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">' +
-        '<div class="grid grid-cols-3 gap-2 w-full sm:w-auto flex-1 max-w-xl">' +
-          '<div class="kt-card px-3 py-2"><div class="text-[10px] text-[#8E8EA1]">Pemasukan Filter</div><div class="text-xs sm:text-sm font-bold text-[#34D399] tabular-nums">' + esc(rp(sum.pemasukan)) + '</div></div>' +
-          '<div class="kt-card px-3 py-2"><div class="text-[10px] text-[#8E8EA1]">Pengeluaran Filter</div><div class="text-xs sm:text-sm font-bold text-[#F87171] tabular-nums">' + esc(rp(sum.pengeluaran)) + '</div></div>' +
-          '<div class="kt-card px-3 py-2"><div class="text-[10px] text-[#8E8EA1]">Selisih</div><div class="text-xs sm:text-sm font-bold text-white tabular-nums">' + esc(rp(sum.selisih)) + '</div></div>' +
+      // Toolbar actions (mobile stack bersih, desktop berdampingan)
+      '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">' +
+        '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 w-full lg:w-auto lg:min-w-[460px]">' +
+          '<div class="kt-card px-3.5 py-2.5 min-w-0"><div class="text-[10px] text-[#8E8EA1]">Pemasukan Filter</div><div class="text-sm font-bold text-[#34D399] tabular-nums mt-0.5 break-words">' + esc(rp(sum.pemasukan)) + '</div></div>' +
+          '<div class="kt-card px-3.5 py-2.5 min-w-0"><div class="text-[10px] text-[#8E8EA1]">Pengeluaran Filter</div><div class="text-sm font-bold text-[#F87171] tabular-nums mt-0.5 break-words">' + esc(rp(sum.pengeluaran)) + '</div></div>' +
+          '<div class="kt-card px-3.5 py-2.5 min-w-0 col-span-2 sm:col-span-1"><div class="text-[10px] text-[#8E8EA1]">Selisih</div><div class="text-sm font-bold text-white tabular-nums mt-0.5 break-words">' + esc(rp(sum.selisih)) + '</div></div>' +
         '</div>' +
-        '<div class="flex items-center gap-2">' +
-          '<button type="button" class="kt-btn kt-btn-secondary" data-action="export-trx-csv">' + I.download + '<span>CSV</span></button>' +
-          '<button type="button" class="kt-btn kt-btn-primary" data-action="add-trx">' + I.plus + '<span>Tambah Transaksi</span></button>' +
+        '<div class="flex items-center gap-2 w-full lg:w-auto">' +
+          '<button type="button" class="kt-btn kt-btn-secondary flex-1 lg:flex-initial" data-action="export-trx-csv">' + I.download + '<span>CSV</span></button>' +
+          '<button type="button" class="kt-btn kt-btn-primary flex-[2] lg:flex-initial" data-action="add-trx">' + I.plus + '<span>Tambah Transaksi</span></button>' +
         '</div>' +
       '</div>' +
 
-      // Filter Bar
+      // Filter Bar (dengan label tanggal jelas untuk iOS Safari)
       '<div class="kt-card p-3.5 sm:p-4 mb-4">' +
-        '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">' +
-          '<input id="trxSearchInput" type="search" class="kt-input text-xs sm:text-sm" placeholder="Cari keterangan / ID / metode..." value="' + esc(f.search) + '" />' +
-          '<select id="trxJenisFilter" class="kt-select text-xs sm:text-sm">' +
-            '<option value="">Semua Jenis</option>' +
-            '<option value="Pemasukan"' + (f.jenis === 'Pemasukan' ? ' selected' : '') + '>Pemasukan</option>' +
-            '<option value="Pengeluaran"' + (f.jenis === 'Pengeluaran' ? ' selected' : '') + '>Pengeluaran</option>' +
-          '</select>' +
-          '<select id="trxKatFilter" class="kt-select text-xs sm:text-sm">' + catOpts + '</select>' +
-          '<input id="trxDateFrom" type="date" class="kt-input text-xs sm:text-sm" value="' + esc(f.dateFrom) + '" title="Dari tanggal" />' +
-          '<div class="flex gap-2">' +
-            '<input id="trxDateTo" type="date" class="kt-input text-xs sm:text-sm flex-1" value="' + esc(f.dateTo) + '" title="Sampai tanggal" />' +
-            '<button type="button" class="kt-btn kt-btn-secondary px-3 text-xs" data-action="reset-trx-filter" title="Reset filter">Reset</button>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 lg:items-end">' +
+          '<div class="min-w-0 lg:col-span-3">' +
+            '<label for="trxSearchInput" class="block text-[11px] font-semibold text-[#8E8EA1] mb-1">Pencarian</label>' +
+            '<input id="trxSearchInput" type="search" class="kt-input text-xs sm:text-sm" placeholder="Cari keterangan / ID / metode..." value="' + esc(f.search) + '" />' +
+          '</div>' +
+          '<div class="min-w-0 lg:col-span-2">' +
+            '<label for="trxJenisFilter" class="block text-[11px] font-semibold text-[#8E8EA1] mb-1">Jenis</label>' +
+            '<select id="trxJenisFilter" class="kt-select text-xs sm:text-sm">' +
+              '<option value="">Semua Jenis</option>' +
+              '<option value="Pemasukan"' + (f.jenis === 'Pemasukan' ? ' selected' : '') + '>Pemasukan</option>' +
+              '<option value="Pengeluaran"' + (f.jenis === 'Pengeluaran' ? ' selected' : '') + '>Pengeluaran</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="min-w-0 lg:col-span-2">' +
+            '<label for="trxKatFilter" class="block text-[11px] font-semibold text-[#8E8EA1] mb-1">Kategori</label>' +
+            '<select id="trxKatFilter" class="kt-select text-xs sm:text-sm">' + catOpts + '</select>' +
+          '</div>' +
+          '<div class="min-w-0 lg:col-span-2">' +
+            '<label for="trxDateFrom" class="block text-[11px] font-semibold text-[#8E8EA1] mb-1">Dari Tanggal</label>' +
+            '<input id="trxDateFrom" type="date" class="kt-input text-xs sm:text-sm" value="' + esc(f.dateFrom) + '" />' +
+          '</div>' +
+          '<div class="min-w-0 lg:col-span-2">' +
+            '<label for="trxDateTo" class="block text-[11px] font-semibold text-[#8E8EA1] mb-1">Sampai Tanggal</label>' +
+            '<input id="trxDateTo" type="date" class="kt-input text-xs sm:text-sm" value="' + esc(f.dateTo) + '" />' +
+          '</div>' +
+          '<div class="min-w-0 sm:col-span-2 lg:col-span-1">' +
+            '<button type="button" class="kt-btn kt-btn-secondary w-full px-3 py-2.5 text-xs" data-action="reset-trx-filter" title="Reset filter">Reset</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
