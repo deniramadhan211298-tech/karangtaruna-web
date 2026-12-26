@@ -39,7 +39,56 @@
     return document.getElementById(id);
   }
 
+  var LAST_ROUTE_KEY = 'kastaruna_last_route';
+  var VALID_ROUTES = ['dashboard', 'transaksi', 'cicilan', 'album', 'laporan', 'pengaturan'];
+
+  function saveLastRoute(route) {
+    try {
+      if (route && VALID_ROUTES.indexOf(route) !== -1) {
+        sessionStorage.setItem(LAST_ROUTE_KEY, route);
+      } else {
+        sessionStorage.removeItem(LAST_ROUTE_KEY);
+      }
+    } catch (e) {
+      // ignore storage errors
+    }
+  }
+
+  function getLastRoute() {
+    try {
+      var saved = sessionStorage.getItem(LAST_ROUTE_KEY) || '';
+      return VALID_ROUTES.indexOf(saved) !== -1 ? saved : 'dashboard';
+    } catch (e) {
+      return 'dashboard';
+    }
+  }
+
+  function showBootSplash(errorMsg) {
+    var splash = $('bootSplash');
+    var loadBox = $('bootLoadingBox');
+    var errBox = $('bootErrorBox');
+    var errTxt = $('bootErrorText');
+    if (splash) splash.classList.remove('hidden');
+    $('loginView').classList.add('hidden');
+    $('appShell').classList.add('hidden');
+    if (errorMsg) {
+      if (loadBox) loadBox.classList.add('hidden');
+      if (errBox) errBox.classList.remove('hidden');
+      if (errTxt) errTxt.textContent = errorMsg;
+    } else {
+      if (loadBox) loadBox.classList.remove('hidden');
+      if (errBox) errBox.classList.add('hidden');
+      if (errTxt) errTxt.textContent = '';
+    }
+  }
+
+  function hideBootSplash() {
+    var splash = $('bootSplash');
+    if (splash) splash.classList.add('hidden');
+  }
+
   function showLoginView(message) {
+    hideBootSplash();
     $('appShell').classList.add('hidden');
     $('loginView').classList.remove('hidden');
     var url = Api.getApiUrl();
@@ -59,6 +108,7 @@
   }
 
   function showAppShell() {
+    hideBootSplash();
     $('loginView').classList.add('hidden');
     $('appShell').classList.remove('hidden');
     applyBrandingAndUser();
@@ -317,6 +367,24 @@
     $('logoutBtnDesktop').addEventListener('click', handleLogout);
     $('logoutBtnMobile').addEventListener('click', handleLogout);
 
+    // Boot splash recovery buttons
+    var retryBtn = $('bootRetryBtn');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', function () {
+        restoreSessionOnBoot();
+      });
+    }
+    var toLoginBtn = $('bootToLoginBtn');
+    if (toLoginBtn) {
+      toLoginBtn.addEventListener('click', function () {
+        Api.clearSession();
+        saveLastRoute('');
+        State.invalidate('all');
+        showLoginView('');
+        fetchPublicBranding();
+      });
+    }
+
     // Event delegation utama di viewContainer
     $('viewContainer').addEventListener('click', handleViewClick);
     $('viewContainer').addEventListener('change', handleViewChange);
@@ -342,8 +410,10 @@
     }).then(function (ok) {
       if (!ok) return;
       Api.clearSession();
+      saveLastRoute('');
       State.invalidate('all');
       showLoginView('');
+      fetchPublicBranding();
     });
   }
 
@@ -394,6 +464,7 @@
 
   function navigate(route, forceRefresh) {
     State.data.activeRoute = route;
+    saveLastRoute(route);
     updateNavHighlight(route);
     window.scrollTo({ top: 0, behavior: 'auto' });
 
@@ -2558,24 +2629,36 @@
   // ========================================================================
   // BOOT
   // ========================================================================
+  function restoreSessionOnBoot() {
+    showBootSplash('');
+    loadBootstrap()
+      .then(function () {
+        showAppShell();
+        navigate(getLastRoute());
+      })
+      .catch(function (err) {
+        var code = (err && err.code) || '';
+        if (code === 'UNAUTHORIZED' || code === 'TOKEN_EXPIRED' || code === 'USER_INACTIVE') {
+          Api.clearSession();
+          saveLastRoute('');
+          showLoginView(err.message || '');
+          fetchPublicBranding();
+        } else {
+          showBootSplash((err && err.message) || 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda lalu coba lagi.');
+        }
+      });
+  }
+
   function boot() {
     bindGlobalListeners();
-    fetchPublicBranding();
 
     var token = Api.getToken();
     var apiUrl = Api.getApiUrl();
     if (token && apiUrl) {
-      loadBootstrap()
-        .then(function () {
-          showAppShell();
-          navigate('dashboard');
-        })
-        .catch(function () {
-          Api.clearSession();
-          showLoginView('');
-        });
+      restoreSessionOnBoot();
     } else {
       showLoginView('');
+      fetchPublicBranding();
     }
   }
 
