@@ -577,6 +577,7 @@ input[type="date"].kt-input {
   }
 
   .kt-no-print,
+  #bootSplash,
   #loginView,
   #sidebar,
   #topbar,
