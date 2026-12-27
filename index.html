@@ -100,12 +100,6 @@
           <p class="text-sm text-[#A6A6B8] mt-1">Khusus akun Admin dan Bendahara yang aktif.</p>
         </div>
 
-        <!-- Warning banner jika API URL belum diisi -->
-        <div id="apiSetupAlert" class="hidden mb-4 p-3.5 rounded-xl bg-[#FBBF24]/10 border border-[#FBBF24]/30 text-[#FDE68A] text-xs leading-relaxed">
-          <div class="font-semibold mb-1">Koneksi Backend Belum Diatur</div>
-          <div>Tempel URL Google Apps Script Web App (<code class="px-1 py-0.5 rounded bg-black/30">/exec</code>) melalui tombol <strong>Atur Server API</strong> di bawah.</div>
-        </div>
-
         <form id="loginForm" class="space-y-4" novalidate>
           <div>
             <label for="loginUsername" class="block text-xs font-semibold text-[#A6A6B8] mb-1.5">Username</label>
@@ -130,30 +124,6 @@
             <span>Masuk ke Dashboard</span>
           </button>
         </form>
-
-        <!-- Expandable Server Endpoint Config -->
-        <div class="mt-5 pt-4 border-t border-[#24242E]">
-          <button type="button" id="toggleApiConfigBtn" class="w-full flex items-center justify-between text-xs font-medium text-[#A6A6B8] hover:text-white transition">
-            <span class="flex items-center gap-2">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path>
-              </svg>
-              Atur Server API (Google Apps Script)
-            </span>
-            <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-[#8E8EA1]"></span>
-          </button>
-
-          <div id="apiConfigPanel" class="hidden mt-3 space-y-2.5">
-            <label for="apiUrlInput" class="block text-[11px] text-[#8E8EA1]">URL Web App Deploy (<code class="text-[#A6A6B8]">https://script.google.com/macros/s/.../exec</code>)</label>
-            <input id="apiUrlInput" type="url" class="kt-input text-xs" placeholder="https://script.google.com/macros/s/.../exec" />
-            <div class="flex gap-2">
-              <button type="button" id="saveApiUrlBtn" class="kt-btn kt-btn-secondary flex-1 text-xs py-2">Simpan & Tes Koneksi</button>
-              <button type="button" id="resetApiUrlBtn" class="kt-btn kt-btn-secondary text-xs py-2 px-3" title="Reset URL">Reset</button>
-            </div>
-            <p id="apiTestStatus" class="text-[11px] text-[#A6A6B8]"></p>
-          </div>
-        </div>
       </div>
 
       <p class="text-center text-[11px] text-[#8E8EA1] mt-5">
