@@ -95,13 +95,16 @@
     $('appShell').classList.add('hidden');
     $('loginView').classList.remove('hidden');
     var url = Api.getApiUrl();
-    $('apiUrlInput').value = url;
+    var apiInput = $('apiUrlInput');
+    var apiAlert = $('apiSetupAlert');
+    var apiPanel = $('apiConfigPanel');
+    if (apiInput) apiInput.value = url;
     updateApiStatusIndicator(!!url);
-    if (!url) {
-      $('apiSetupAlert').classList.remove('hidden');
-      $('apiConfigPanel').classList.remove('hidden');
-    } else {
-      $('apiSetupAlert').classList.add('hidden');
+    if (apiAlert) {
+      apiAlert.classList.toggle('hidden', !!url);
+    }
+    if (!url && apiPanel) {
+      apiPanel.classList.remove('hidden');
     }
     if (message) {
       showLoginError(message);
@@ -236,50 +239,73 @@
       input.type = input.type === 'password' ? 'text' : 'password';
     });
 
-    // Toggle server API config panel
-    $('toggleApiConfigBtn').addEventListener('click', function () {
-      $('apiConfigPanel').classList.toggle('hidden');
-    });
+    // Toggle server API config panel (hanya aktif jika elemen tersedia)
+    var toggleApiBtn = $('toggleApiConfigBtn');
+    var apiConfigPanelEl = $('apiConfigPanel');
+    if (toggleApiBtn && apiConfigPanelEl) {
+      toggleApiBtn.addEventListener('click', function () {
+        apiConfigPanelEl.classList.toggle('hidden');
+      });
+    }
 
-    // Save & Test GAS API URL
-    $('saveApiUrlBtn').addEventListener('click', function () {
-      var btn = $('saveApiUrlBtn');
-      var url = $('apiUrlInput').value.trim();
-      var status = $('apiTestStatus');
-      if (!Api.isValidGasUrl(url)) {
-        status.className = 'text-[11px] text-[#FCA5A5]';
-        status.textContent = 'Format URL harus berawalan https://script.google.com/macros/s/ dan diakhiri /exec';
-        return;
-      }
-      Ui.setButtonLoading(btn, true, 'Simpan & Tes Koneksi');
-      status.className = 'text-[11px] text-[#A6A6B8]';
-      status.textContent = 'Menguji koneksi ke Google Apps Script...';
-      Api.ping(url)
-        .then(function (res) {
-          Api.setApiUrl(url);
-          updateApiStatusIndicator(true);
-          $('apiSetupAlert').classList.add('hidden');
-          status.className = 'text-[11px] text-[#6EE7B7]';
-          status.textContent = 'Terhubung! Waktu server: ' + (res.time || 'OK');
-          Ui.toast('Koneksi ke server berhasil.', 'success');
-          fetchPublicBranding();
-        })
-        .catch(function (err) {
-          status.className = 'text-[11px] text-[#FCA5A5]';
-          status.textContent = err.message || 'Gagal menghubungi server.';
-        })
-        .finally(function () {
-          Ui.setButtonLoading(btn, false, 'Simpan & Tes Koneksi');
-        });
-    });
+    // Save & Test GAS API URL (hanya aktif jika elemen tersedia)
+    var saveApiBtn = $('saveApiUrlBtn');
+    if (saveApiBtn) {
+      saveApiBtn.addEventListener('click', function () {
+        var btn = saveApiBtn;
+        var apiInput = $('apiUrlInput');
+        var url = apiInput ? apiInput.value.trim() : '';
+        var status = $('apiTestStatus');
+        if (!Api.isValidGasUrl(url)) {
+          if (status) {
+            status.className = 'text-[11px] text-[#FCA5A5]';
+            status.textContent = 'Format URL harus berawalan https://script.google.com/macros/s/ dan diakhiri /exec';
+          }
+          return;
+        }
+        Ui.setButtonLoading(btn, true, 'Simpan & Tes Koneksi');
+        if (status) {
+          status.className = 'text-[11px] text-[#A6A6B8]';
+          status.textContent = 'Menguji koneksi ke Google Apps Script...';
+        }
+        Api.ping(url)
+          .then(function (res) {
+            Api.setApiUrl(url);
+            updateApiStatusIndicator(true);
+            var alertEl = $('apiSetupAlert');
+            if (alertEl) alertEl.classList.add('hidden');
+            if (status) {
+              status.className = 'text-[11px] text-[#6EE7B7]';
+              status.textContent = 'Terhubung! Waktu server: ' + (res.time || 'OK');
+            }
+            Ui.toast('Koneksi ke server berhasil.', 'success');
+            fetchPublicBranding();
+          })
+          .catch(function (err) {
+            if (status) {
+              status.className = 'text-[11px] text-[#FCA5A5]';
+              status.textContent = err.message || 'Gagal menghubungi server.';
+            }
+          })
+          .finally(function () {
+            Ui.setButtonLoading(btn, false, 'Simpan & Tes Koneksi');
+          });
+      });
+    }
 
-    $('resetApiUrlBtn').addEventListener('click', function () {
-      Api.setApiUrl('');
-      $('apiUrlInput').value = '';
-      $('apiTestStatus').textContent = 'URL direset.';
-      updateApiStatusIndicator(!!Api.getApiUrl());
-      if (!Api.getApiUrl()) $('apiSetupAlert').classList.remove('hidden');
-    });
+    var resetApiBtn = $('resetApiUrlBtn');
+    if (resetApiBtn) {
+      resetApiBtn.addEventListener('click', function () {
+        Api.setApiUrl('');
+        var apiInput = $('apiUrlInput');
+        var status = $('apiTestStatus');
+        var alertEl = $('apiSetupAlert');
+        if (apiInput) apiInput.value = '';
+        if (status) status.textContent = 'URL direset.';
+        updateApiStatusIndicator(!!Api.getApiUrl());
+        if (!Api.getApiUrl() && alertEl) alertEl.classList.remove('hidden');
+      });
+    }
 
     // Login Submit
     $('loginForm').addEventListener('submit', function (ev) {
@@ -288,8 +314,8 @@
       var username = $('loginUsername').value.trim();
       var password = $('loginPassword').value;
       if (!Api.getApiUrl()) {
-        $('apiConfigPanel').classList.remove('hidden');
-        showLoginError('Atur URL Google Apps Script Web App (/exec) terlebih dahulu.');
+        if (apiConfigPanelEl) apiConfigPanelEl.classList.remove('hidden');
+        showLoginError('Koneksi server API belum dikonfigurasi.');
         return;
       }
       if (!username || !password) {
