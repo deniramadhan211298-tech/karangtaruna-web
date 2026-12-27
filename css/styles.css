@@ -611,8 +611,17 @@ input[type="date"].kt-input {
     color: #111827 !important;
     border: 0 !important;
     box-shadow: none !important;
-    padding: 12mm 12mm 14mm 12mm !important;
+    padding: 12mm 12mm 18mm 12mm !important;
     box-sizing: border-box !important;
+  }
+
+  .kt-print-footer {
+    position: fixed;
+    right: 12mm;
+    bottom: 8mm;
+    font-size: 9px;
+    color: #64748b;
+    text-align: right;
   }
 
   .kt-print-kpi {
