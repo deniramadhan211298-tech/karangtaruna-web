@@ -1923,7 +1923,7 @@
         '</table>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px;text-align:center;" class="kt-avoid-break">' +
           '<div><div style="font-size:10px;color:#334155;">Mengetahui,</div><div style="font-size:10.5px;font-weight:700;">Ketua Panitia</div><div style="height:50px;"></div><div style="border-top:1px solid #111827;width:65%;margin:0 auto;padding-top:4px;font-size:10px;">( ................................ )</div></div>' +
-          '<div><div style="font-size:10px;color:#334155;">Koordinator Lomba,</div><div style="font-size:10.5px;font-weight:700;">Panitia Lapangan</div><div style="height:50px;"></div><div style="border-top:1px solid #111827;width:65%;margin:0 auto;padding-top:4px;font-size:10px;">( ' + esc((State.data.user && State.data.user.nama) || '................................') + ' )</div></div>' +
+          '<div><div style="font-size:10px;color:#334155;">Koordinator Lomba,</div><div style="font-size:10.5px;font-weight:700;">Panitia Lapangan</div><div style="height:50px;"></div><div style="border-top:1px solid #111827;width:65%;margin:0 auto;padding-top:4px;font-size:10px;">( ................................ )</div></div>' +
         '</div>' +
         '<div class="kt-print-footer">Dicetak pada: ' + esc(printedShort) + ' • Oleh: ' + esc((State.data.user && State.data.user.nama) || '-') + '</div>' +
       '</div>';
