@@ -1740,6 +1740,7 @@
     var periodeText = (f.dateFrom || f.dateTo)
       ? (f.dateFrom ? Utils.formatTanggalIndo(f.dateFrom) : 'Awal') + ' s/d ' + (f.dateTo ? Utils.formatTanggalIndo(f.dateTo) : 'Sekarang')
       : ('Periode ' + (ev.periode || '-'));
+    var printedAtShort = String(data.printedAt || Utils.todayIso()).replace(/^(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}):\d{2}$/, '$1');
 
     var screenRows = '';
     var printRows = '';
@@ -1835,7 +1836,6 @@
             (cfg.orgSubtitle ? '<div style="font-size:10px;color:#475569;margin-top:2px;">' + esc(cfg.orgSubtitle) + '</div>' : '') +
             '<div style="font-size:16px;font-weight:800;color:#0f172a;margin-top:5px;">LAPORAN PERTANGGUNGJAWABAN KEUANGAN</div>' +
             '<div style="font-size:12px;font-weight:600;color:#1e293b;margin-top:2px;">' + esc(ev.nama) + ' — ' + esc(periodeText) + '</div>' +
-            '<div style="font-size:9.5px;color:#64748b;margin-top:3px;">Dicetak pada: ' + esc(data.printedAt || Utils.todayIso()) + ' • Oleh: ' + esc((State.data.user && State.data.user.nama) || '-') + '</div>' +
           '</div>' +
         '</div>' +
 
@@ -1860,6 +1860,8 @@
           '<div><div style="font-size:10px;color:#334155;">Mengetahui,</div><div style="font-size:10.5px;font-weight:700;">Ketua Karang Taruna</div><div style="height:56px;"></div><div style="border-top:1px solid #111827;width:65%;margin:0 auto;padding-top:4px;font-size:10px;">( ................................ )</div></div>' +
           '<div><div style="font-size:10px;color:#334155;">Dibuat Oleh,</div><div style="font-size:10.5px;font-weight:700;">Bendahara</div><div style="height:56px;"></div><div style="border-top:1px solid #111827;width:65%;margin:0 auto;padding-top:4px;font-size:10px;">( ' + esc((State.data.user && State.data.user.nama) || '................................') + ' )</div></div>' +
         '</div>' +
+
+        '<div class="kt-print-footer">Dicetak pada: ' + esc(printedAtShort) + ' • Oleh: ' + esc((State.data.user && State.data.user.nama) || '-') + '</div>' +
       '</div>';
 
     Charts.renderComparisonBar('lapBarChart', kpi, { light: false });
