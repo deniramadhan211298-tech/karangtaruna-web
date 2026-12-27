@@ -1918,7 +1918,7 @@
         '</div>' +
         '<div style="font-size:10px;color:#334155;margin-bottom:8px;">Total Peserta: <strong>' + viewData.pesertaItems.length + ' anak</strong> (Lunas: ' + lunasCount + ' • Cicil: ' + cicilCount + ')</div>' +
         '<table class="kt-print-table">' +
-          '<thead><tr><th style="width:32px;text-align:center;">No</th><th>Nama Anak</th><th style="width:54px;text-align:center;">Umur</th><th>Orang Tua / No. Rumah</th><th>Jenis Lomba / Kategori</th><th style="width:74px;text-align:center;">Iuran Ortu</th><th style="width:118px;text-align:center;">Hadir / Absen</th></tr></thead>' +
+          '<thead><tr><th style="width:28px;text-align:center;white-space:nowrap;">No</th><th style="width:16%;">Nama Anak</th><th style="width:48px;text-align:center;white-space:nowrap;">Umur</th><th style="width:22%;">Orang Tua / No. Rumah</th><th style="width:19%;">Jenis Lomba / Kategori</th><th style="width:68px;text-align:center;white-space:nowrap;">Iuran Ortu</th><th style="width:112px;text-align:center;white-space:nowrap;">Hadir / Absen</th></tr></thead>' +
           '<tbody>' + printRows + '</tbody>' +
         '</table>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px;text-align:center;" class="kt-avoid-break">' +
