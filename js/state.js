@@ -30,6 +30,8 @@ window.KTState = (function () {
       warga: null,
       album: {},
       laporan: {},
+      lomba: {},
+      pesertaLomba: {},
       users: null,
       adminSettings: null
     }
@@ -96,6 +98,8 @@ window.KTState = (function () {
         state.cache.warga = null;
         state.cache.album = {};
         state.cache.laporan = {};
+        state.cache.lomba = {};
+        state.cache.pesertaLomba = {};
         state.cache.users = null;
         state.cache.adminSettings = null;
       } else if (mod === 'warga' || mod === 'users' || mod === 'adminSettings') {

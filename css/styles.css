@@ -624,6 +624,16 @@ input[type="date"].kt-input {
     text-align: right;
   }
 
+  .kt-print-check {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid #111827;
+    border-radius: 2px;
+    vertical-align: middle;
+    margin-right: 3px;
+  }
+
   .kt-print-kpi {
     background: #f9fafb !important;
     border: 1px solid #d1d5db !important;

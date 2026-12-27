@@ -17,6 +17,7 @@
   var uiFilters = {
     transaksi: { search: '', jenis: '', kategori: '', dateFrom: '', dateTo: '', page: 1, limit: 25 },
     cicilan: { search: '', status: '', page: 1, limit: 30, tab: 'tracker' },
+    lomba: { search: '', idLomba: '', tab: 'rekap' },
     album: { search: '', page: 1, limit: 24 },
     laporan: { dateFrom: '', dateTo: '' },
     pengaturan: { tab: 'metode' }
@@ -27,6 +28,8 @@
     transaksiItems: [],
     cicilanItems: [],
     wargaItems: [],
+    lombaItems: [],
+    pesertaItems: [],
     albumItems: [],
     laporanData: null,
     usersItems: []
@@ -40,7 +43,7 @@
   }
 
   var LAST_ROUTE_KEY = 'kastaruna_last_route';
-  var VALID_ROUTES = ['dashboard', 'transaksi', 'cicilan', 'album', 'laporan', 'pengaturan'];
+  var VALID_ROUTES = ['dashboard', 'transaksi', 'cicilan', 'lomba', 'album', 'laporan', 'pengaturan'];
 
   function saveLastRoute(route) {
     try {
@@ -479,6 +482,10 @@
     if (route === 'cicilan') {
       setHeaderTitle('Cicilan Warga', 'Pelacak iuran otomatis tersinkronisasi ke kas transaksi');
       return renderCicilan(forceRefresh);
+    }
+    if (route === 'lomba') {
+      setHeaderTitle('Lomba Anak', 'Pendaftaran peserta, klasifikasi umur & absen siap cetak');
+      return renderLomba(forceRefresh);
     }
     if (route === 'album') {
       setHeaderTitle('Album Foto', 'Dokumentasi kegiatan panitia (kompresi otomatis ImgBB)');
@@ -1359,7 +1366,7 @@
 
       var modal = Ui.openModal({
         title: isEdit ? 'Edit Cicilan (' + existingHistoryRow.id + ')' : 'Input Cicilan Iuran Warga',
-        maxWidth: '480px',
+        maxWidth: '540px',
         bodyHtml:
           '<form id="cclForm" class="space-y-3.5" novalidate>' +
             wargaFieldHtml +
@@ -1372,6 +1379,19 @@
               '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Target Iuran Event</label><input id="fCclTarget" type="number" min="0" step="1000" class="kt-input tabular-nums" value="' + esc(initTarget) + '" required /></div>' +
             '</div>' +
             '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Catatan (Opsional)</label><input id="fCclCatatan" class="kt-input" value="' + esc(isEdit ? existingHistoryRow.catatan : '') + '" placeholder="Contoh: Cicilan tahap 1" /></div>' +
+            (!isEdit
+              ? '<div class="p-3.5 rounded-xl bg-[#1C1C24] border border-[#2E2E3A] space-y-3">' +
+                  '<label class="flex items-center gap-2.5 cursor-pointer select-none">' +
+                    '<input id="fCclLombaToggle" type="checkbox" class="w-4 h-4 accent-[#8B80F9] rounded" />' +
+                    '<span class="text-xs font-semibold text-white">+ Daftarkan Anak ke Lomba (Opsional)</span>' +
+                  '</label>' +
+                  '<div id="fCclLombaSection" class="hidden space-y-2.5 pt-2 border-t border-[#2E2E3A]">' +
+                    '<p class="text-[11px] text-[#8E8EA1]">1 anak = 1 lomba. Pilihan lomba otomatis tersaring sesuai umur. Warga berstatus <strong>Cicil</strong> tetap bisa mendaftar.</p>' +
+                    '<div id="fCclAnakRows" class="space-y-2.5"></div>' +
+                    '<button type="button" id="fCclAddAnakBtn" class="kt-btn kt-btn-secondary w-full text-xs py-2">' + I.plus + '<span>Tambah Anak Lain</span></button>' +
+                  '</div>' +
+                '</div>'
+              : '') +
             '<div class="p-2.5 rounded-xl bg-[#8B80F9]/10 border border-[#8B80F9]/25 text-[11px] text-[#C8C2FF]">Sistem otomatis membuat / memperbarui baris <strong>Pemasukan (Iuran Warga)</strong> di sheet <strong>Transaksi</strong> dan menghitung ulang status &amp; saldo berjalan.</div>' +
             '<div id="fCclErr" class="hidden p-2.5 rounded-xl bg-[#F87171]/10 border border-[#F87171]/30 text-[#FCA5A5] text-xs"></div>' +
           '</form>',
@@ -1379,6 +1399,40 @@
           '<button type="button" class="kt-btn kt-btn-secondary" data-m="cancel">Batal</button>' +
           '<button type="submit" form="cclForm" id="fCclSubmit" class="kt-btn kt-btn-primary">Simpan &amp; Sinkronkan</button>'
       });
+
+      var anakCtrl = null;
+      var lombaToggle = modal.el.querySelector('#fCclLombaToggle');
+      var lombaSection = modal.el.querySelector('#fCclLombaSection');
+      var lombaLoaded = false;
+
+      if (lombaToggle && lombaSection) {
+        lombaToggle.addEventListener('change', function () {
+          if (lombaToggle.checked) {
+            lombaSection.classList.remove('hidden');
+            if (!lombaLoaded) {
+              lombaLoaded = true;
+              var rowsBox = modal.el.querySelector('#fCclAnakRows');
+              rowsBox.innerHTML = '<div class="text-[11px] text-[#8E8EA1]">Memuat daftar lomba event...</div>';
+              fetchLombaForEvent(State.data.activeEventId, false)
+                .then(function (lombaList) {
+                  rowsBox.innerHTML = '';
+                  anakCtrl = createAnakRowsController(
+                    rowsBox,
+                    lombaList,
+                    modal.el.querySelector('#fCclAddAnakBtn')
+                  );
+                  anakCtrl.addRow();
+                })
+                .catch(function (err) {
+                  lombaLoaded = false;
+                  rowsBox.innerHTML = '<div class="text-[11px] text-[#FCA5A5]">' + esc(err.message || 'Gagal memuat daftar lomba.') + '</div>';
+                });
+            }
+          } else {
+            lombaSection.classList.add('hidden');
+          }
+        });
+      }
 
       modal.el.querySelector('[data-m="cancel"]').addEventListener('click', modal.close);
       modal.el.querySelector('#cclForm').addEventListener('submit', function (ev) {
@@ -1391,6 +1445,23 @@
           errEl.classList.remove('hidden');
           return;
         }
+
+        var pesertaBatch = [];
+        if (lombaToggle && lombaToggle.checked) {
+          if (!anakCtrl) {
+            errEl.textContent = 'Tunggu daftar jenis lomba selesai dimuat.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          var check = anakCtrl.collectAndValidate();
+          if (!check.ok) {
+            errEl.textContent = check.message;
+            errEl.classList.remove('hidden');
+            return;
+          }
+          pesertaBatch = check.items;
+        }
+
         var btn = modal.el.querySelector('#fCclSubmit');
         Ui.setButtonLoading(btn, true);
         Api.call('saveCicilan', {
@@ -1401,11 +1472,12 @@
           nominal: nom,
           targetIuran: Number(modal.el.querySelector('#fCclTarget').value || 0),
           metode: modal.el.querySelector('#fCclMetode').value,
-          catatan: modal.el.querySelector('#fCclCatatan').value.trim()
+          catatan: modal.el.querySelector('#fCclCatatan').value.trim(),
+          pesertaLomba: pesertaBatch
         })
           .then(function (res) {
             Ui.toast(res.message || 'Cicilan berhasil dicatat.', 'success');
-            State.invalidate(['cicilan', 'transaksi', 'dashboard', 'laporan']);
+            State.invalidate(['cicilan', 'transaksi', 'dashboard', 'laporan', 'lomba', 'pesertaLomba']);
             modal.close();
             if (State.data.activeRoute === 'dashboard') renderDashboard(true);
             else renderCicilan(true);
@@ -1479,7 +1551,7 @@
             Api.call('deleteCicilan', { id: row.id })
               .then(function (res) {
                 Ui.toast(res.message || 'Cicilan dihapus.', 'success');
-                State.invalidate(['cicilan', 'transaksi', 'dashboard', 'laporan']);
+                State.invalidate(['cicilan', 'transaksi', 'dashboard', 'laporan', 'lomba', 'pesertaLomba']);
                 modal.close();
                 renderCicilan(true);
               })
@@ -1507,6 +1579,578 @@
         Ui.toast('CSV cicilan diunduh.', 'success');
       })
       .catch(function (err) { Ui.toast(err.message || 'Gagal export.', 'error'); });
+  }
+
+  // ========================================================================
+  // MODUL LOMBA ANAK 17 AGUSTUSAN (REKAP PESERTA + CRUD MASTER LOMBA)
+  // ========================================================================
+  function fetchLombaForEvent(eventId, forceRefresh) {
+    if (!eventId) return Promise.resolve([]);
+    var cached = State.data.cache.lomba[eventId];
+    if (cached && !forceRefresh) return Promise.resolve(cached);
+    return Api.call('getLomba', { eventId: eventId }).then(function (res) {
+      var list = (res.data && res.data.items) || [];
+      State.data.cache.lomba[eventId] = list;
+      return list;
+    });
+  }
+
+  function createAnakRowsController(containerEl, lombaList, addBtnEl) {
+    var activeLomba = (lombaList || []).filter(function (l) { return l.status === 'Aktif'; });
+    var rowCounter = 0;
+
+    function buildLombaOptionsForAge(ageVal) {
+      var age = parseInt(ageVal, 10);
+      if (isNaN(age) || age <= 0) {
+        return {
+          html: '<option value="">Isi umur anak terlebih dahulu</option>',
+          hint: activeLomba.length === 0
+            ? 'Belum ada jenis lomba aktif di event ini. Tambahkan di menu Lomba > Kelola Jenis Lomba.'
+            : 'Dropdown otomatis menyaring lomba sesuai umur.'
+        };
+      }
+      var matching = activeLomba.filter(function (l) {
+        return age >= Number(l.umurMin) && age <= Number(l.umurMax);
+      });
+      if (matching.length === 0) {
+        return {
+          html: '<option value="">Tidak ada lomba cocok</option>',
+          hint: 'Tidak ada jenis lomba aktif untuk umur ' + age + ' tahun.'
+        };
+      }
+      var opts = '<option value="">Pilih jenis lomba...</option>';
+      matching.forEach(function (l) {
+        opts += '<option value="' + esc(l.id) + '">' + esc(l.namaLomba) + ' — ' + esc(l.kategoriUmur) + ' (' + esc(l.umurMin) + '–' + esc(l.umurMax) + ' thn)</option>';
+      });
+      return {
+        html: opts,
+        hint: matching.length + ' lomba aktif cocok untuk umur ' + age + ' tahun.'
+      };
+    }
+
+    function updateRemoveVisibility() {
+      var cards = containerEl.querySelectorAll('.kt-anak-row');
+      cards.forEach(function (card) {
+        var rm = card.querySelector('.kt-anak-remove');
+        if (rm) rm.classList.toggle('hidden', cards.length <= 1);
+      });
+    }
+
+    function addRow() {
+      rowCounter += 1;
+      var card = document.createElement('div');
+      card.className = 'kt-anak-row p-3 rounded-xl bg-[#14141A] border border-[#2A2A36] space-y-2.5';
+      var initOpts = buildLombaOptionsForAge('');
+      card.innerHTML =
+        '<div class="flex items-center justify-between gap-2">' +
+          '<span class="text-[11px] font-bold text-[#B4ABFF]">Data Anak #' + rowCounter + '</span>' +
+          '<button type="button" class="kt-anak-remove text-[11px] text-[#FCA5A5] hover:text-[#F87171] font-semibold">Hapus</button>' +
+        '</div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
+          '<div class="sm:col-span-2 min-w-0">' +
+            '<label class="block text-[10px] font-semibold text-[#8E8EA1] mb-1">Nama Anak</label>' +
+            '<input type="text" class="kt-input text-xs kt-anak-nama" placeholder="Contoh: Riski" />' +
+          '</div>' +
+          '<div class="min-w-0">' +
+            '<label class="block text-[10px] font-semibold text-[#8E8EA1] mb-1">Umur (thn)</label>' +
+            '<input type="number" min="1" max="25" class="kt-input text-xs tabular-nums kt-anak-umur" placeholder="6" />' +
+          '</div>' +
+        '</div>' +
+        '<div class="min-w-0">' +
+          '<label class="block text-[10px] font-semibold text-[#8E8EA1] mb-1">Jenis Lomba (1 Anak = 1 Lomba)</label>' +
+          '<select class="kt-select text-xs kt-anak-lomba">' + initOpts.html + '</select>' +
+          '<p class="text-[10px] text-[#8E8EA1] mt-1 kt-anak-hint">' + esc(initOpts.hint) + '</p>' +
+        '</div>';
+
+      var umurInput = card.querySelector('.kt-anak-umur');
+      var lombaSelect = card.querySelector('.kt-anak-lomba');
+      var hintEl = card.querySelector('.kt-anak-hint');
+
+      function refreshOptions() {
+        var res = buildLombaOptionsForAge(umurInput.value);
+        lombaSelect.innerHTML = res.html;
+        hintEl.textContent = res.hint;
+        var isEmptyMatch = umurInput.value && res.html.indexOf('Tidak ada lomba') !== -1;
+        hintEl.className = 'text-[10px] mt-1 kt-anak-hint ' + (isEmptyMatch ? 'text-[#FBBF24]' : 'text-[#8E8EA1]');
+      }
+      umurInput.addEventListener('input', refreshOptions);
+      umurInput.addEventListener('change', refreshOptions);
+
+      card.querySelector('.kt-anak-remove').addEventListener('click', function () {
+        if (card.parentNode) card.parentNode.removeChild(card);
+        updateRemoveVisibility();
+      });
+
+      containerEl.appendChild(card);
+      updateRemoveVisibility();
+    }
+
+    function collectAndValidate() {
+      var cards = containerEl.querySelectorAll('.kt-anak-row');
+      var items = [];
+      var seen = {};
+      for (var i = 0; i < cards.length; i++) {
+        var nama = cards[i].querySelector('.kt-anak-nama').value.trim();
+        var umur = parseInt(cards[i].querySelector('.kt-anak-umur').value, 10);
+        var idLomba = cards[i].querySelector('.kt-anak-lomba').value;
+
+        if (!nama) {
+          return { ok: false, message: 'Nama anak pada baris #' + (i + 1) + ' wajib diisi.' };
+        }
+        if (isNaN(umur) || umur <= 0) {
+          return { ok: false, message: 'Umur anak "' + nama + '" harus diisi angka lebih dari 0.' };
+        }
+        if (!idLomba) {
+          return { ok: false, message: 'Pilih jenis lomba yang sesuai umur untuk "' + nama + '".' };
+        }
+        var norm = nama.toLowerCase();
+        if (seen[norm]) {
+          return { ok: false, message: 'Nama anak "' + nama + '" tidak boleh ganda (aturan: 1 anak = 1 lomba).' };
+        }
+        seen[norm] = true;
+        items.push({ namaAnak: nama, umur: umur, idLomba: idLomba });
+      }
+      if (items.length === 0) {
+        return { ok: false, message: 'Tambahkan minimal 1 anak.' };
+      }
+      return { ok: true, items: items };
+    }
+
+    if (addBtnEl) {
+      addBtnEl.addEventListener('click', function () {
+        addRow();
+      });
+    }
+
+    return { addRow: addRow, collectAndValidate: collectAndValidate };
+  }
+
+  function renderLomba(forceRefresh) {
+    var evId = State.data.activeEventId;
+    var container = $('viewContainer');
+    if (!evId) {
+      container.innerHTML = Ui.emptyState('Pilih Event Terlebih Dahulu', 'Modul Lomba Anak terhubung dengan kantong / event aktif.');
+      return Promise.resolve();
+    }
+
+    var tab = uiFilters.lomba.tab || 'rekap';
+    if (!container.querySelector('#lombaViewMarker')) {
+      container.innerHTML = Ui.skeletonCards();
+    }
+
+    if (tab === 'master') {
+      return fetchLombaForEvent(evId, forceRefresh)
+        .then(function (list) {
+          if (State.data.activeRoute === 'lomba' && uiFilters.lomba.tab === 'master') {
+            paintLombaMaster(list);
+          }
+        })
+        .catch(function (err) {
+          container.innerHTML = Ui.emptyState('Gagal Memuat Jenis Lomba', err.message || 'Coba lagi.');
+        });
+    }
+
+    // Tab Rekap Peserta
+    var fl = uiFilters.lomba;
+    var pKey = [evId, fl.idLomba, fl.search].join('|');
+    var cachedLomba = State.data.cache.lomba[evId];
+    var cachedPeserta = State.data.cache.pesertaLomba[pKey];
+    if (cachedLomba && cachedPeserta && !forceRefresh) {
+      paintLombaRekap(cachedLomba, cachedPeserta);
+      return Promise.resolve();
+    }
+
+    return Promise.all([
+      fetchLombaForEvent(evId, forceRefresh),
+      Api.call('getPesertaLomba', { eventId: evId, idLomba: fl.idLomba, search: fl.search }).then(function (res) {
+        var list = (res.data && res.data.items) || [];
+        State.data.cache.pesertaLomba[pKey] = list;
+        return list;
+      })
+    ])
+      .then(function (pair) {
+        if (State.data.activeRoute === 'lomba' && uiFilters.lomba.tab === 'rekap') {
+          paintLombaRekap(pair[0], pair[1]);
+        }
+      })
+      .catch(function (err) {
+        container.innerHTML = Ui.emptyState('Gagal Memuat Peserta Lomba', err.message || 'Coba lagi.');
+      });
+  }
+
+  function paintLombaRekap(lombaList, pesertaList) {
+    viewData.lombaItems = lombaList || [];
+    viewData.pesertaItems = pesertaList || [];
+    var fl = uiFilters.lomba;
+    var activeEv = State.getActiveEvent() || { nama: 'Event Aktif', periode: '' };
+    var cfg = State.data.config || {};
+    var selectedLombaObj = fl.idLomba
+      ? viewData.lombaItems.find(function (l) { return l.id === fl.idLomba; })
+      : null;
+
+    var lombaAktifCount = viewData.lombaItems.filter(function (l) { return l.status === 'Aktif'; }).length;
+    var lunasCount = 0;
+    var cicilCount = 0;
+    viewData.pesertaItems.forEach(function (p) {
+      if (p.statusIuranOrtu === 'Lunas') lunasCount++;
+      else if (p.statusIuranOrtu === 'Cicil') cicilCount++;
+    });
+
+    var lombaOpts = '<option value="">Semua Jenis Lomba</option>';
+    viewData.lombaItems.forEach(function (l) {
+      var sel = fl.idLomba === l.id ? ' selected' : '';
+      var tag = l.status === 'Nonaktif' ? ' [Tutup]' : '';
+      lombaOpts += '<option value="' + esc(l.id) + '"' + sel + '>' + esc(l.namaLomba) + ' (' + esc(l.umurMin) + '–' + esc(l.umurMax) + ' thn)' + tag + '</option>';
+    });
+
+    var screenRows = '';
+    var printRows = '';
+    if (viewData.pesertaItems.length === 0) {
+      screenRows = '<tr><td colspan="8" class="text-center py-8 text-[#8E8EA1]">Belum ada peserta lomba pada filter ini.</td></tr>';
+      printRows = '<tr><td colspan="7" style="text-align:center;padding:12px;">Belum ada peserta terdaftar.</td></tr>';
+    } else {
+      viewData.pesertaItems.forEach(function (p, idx) {
+        var stCls = p.statusIuranOrtu === 'Lunas'
+          ? 'kt-badge-emerald'
+          : (p.statusIuranOrtu === 'Cicil' ? 'kt-badge-amber' : 'kt-badge-rose');
+        screenRows +=
+          '<tr>' +
+            '<td class="tabular-nums font-semibold text-[#A6A6B8]">' + (idx + 1) + '</td>' +
+            '<td><div class="font-semibold text-white">' + esc(p.namaAnak) + '</div><div class="text-[10px] text-[#8E8EA1] whitespace-nowrap">' + esc(p.id) + '</div></td>' +
+            '<td class="tabular-nums whitespace-nowrap">' + esc(p.umur) + ' thn</td>' +
+            '<td><div class="font-medium text-white">' + esc(p.namaOrtu) + '</div><div class="text-[11px] text-[#8E8EA1]">' + esc(p.noRumah || '-') + '</div></td>' +
+            '<td><div class="font-medium text-white">' + esc(p.namaLomba) + '</div><div class="text-[10px] text-[#B4ABFF]">' + esc(p.kategoriUmur) + '</div></td>' +
+            '<td><span class="kt-badge ' + stCls + '">' + esc(p.statusIuranOrtu) + '</span></td>' +
+            '<td class="text-center text-[11px] text-[#8E8EA1] whitespace-nowrap"><span class="inline-block w-3.5 h-3.5 border border-[#4B4B5E] rounded align-middle mr-1"></span>Hadir / <span class="inline-block w-3.5 h-3.5 border border-[#4B4B5E] rounded align-middle mx-1"></span>Absen</td>' +
+            '<td class="text-right"><button type="button" class="kt-icon-btn w-8 h-8 text-[#FCA5A5] hover:bg-[#F87171]/15" data-action="del-peserta" data-id="' + esc(p.id) + '" title="Hapus peserta">' + I.trash + '</button></td>' +
+          '</tr>';
+
+        printRows +=
+          '<tr>' +
+            '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+            '<td style="font-weight:600;">' + esc(p.namaAnak) + '</td>' +
+            '<td style="text-align:center;white-space:nowrap;">' + esc(p.umur) + ' thn</td>' +
+            '<td>' + esc(p.namaOrtu) + (p.noRumah ? '<br /><span style="font-size:8.5px;color:#475569;">' + esc(p.noRumah) + '</span>' : '') + '</td>' +
+            '<td>' + esc(p.namaLomba) + '<br /><span style="font-size:8.5px;color:#475569;">' + esc(p.kategoriUmur) + '</span></td>' +
+            '<td style="text-align:center;font-weight:600;">' + esc(p.statusIuranOrtu) + '</td>' +
+            '<td style="text-align:center;white-space:nowrap;font-size:8.5px;">' +
+              '<span class="kt-print-check"></span>Hadir &nbsp;&nbsp; <span class="kt-print-check"></span>Absen' +
+            '</td>' +
+          '</tr>';
+      });
+    }
+
+    var nowPrint = new Date();
+    var printedShort = nowPrint.getFullYear() + '-' +
+      ('0' + (nowPrint.getMonth() + 1)).slice(-2) + '-' +
+      ('0' + nowPrint.getDate()).slice(-2) + ' ' +
+      ('0' + nowPrint.getHours()).slice(-2) + ':' +
+      ('0' + nowPrint.getMinutes()).slice(-2);
+
+    var lombaSubtitle = selectedLombaObj
+      ? (selectedLombaObj.namaLomba + ' (' + selectedLombaObj.kategoriUmur + ', ' + selectedLombaObj.umurMin + '–' + selectedLombaObj.umurMax + ' thn)')
+      : 'Semua Jenis Lomba';
+
+    $('viewContainer').innerHTML =
+      '<div id="lombaViewMarker" class="kt-no-print">' +
+        '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">' +
+          '<div class="inline-flex p-1 rounded-xl bg-[#141419] border border-[#24242E] self-start">' +
+            '<button type="button" class="kt-tab-btn active" data-action="lomba-tab" data-tab="rekap">Rekap Peserta</button>' +
+            '<button type="button" class="kt-tab-btn" data-action="lomba-tab" data-tab="master">Kelola Jenis Lomba</button>' +
+          '</div>' +
+          '<div class="flex items-center gap-2">' +
+            '<button type="button" class="kt-btn kt-btn-secondary flex-1 sm:flex-initial" data-action="print-lomba">' + I.printer + '<span>Cetak Absen</span></button>' +
+            '<button type="button" class="kt-btn kt-btn-primary flex-1 sm:flex-initial" data-action="add-peserta-modal">' + I.plus + '<span>Tambah Peserta Susulan</span></button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">' +
+          '<div class="kt-card p-3.5"><div class="text-[11px] text-[#8E8EA1]">Total Peserta</div><div class="text-base sm:text-lg font-bold text-white tabular-nums mt-0.5">' + viewData.pesertaItems.length + ' anak</div></div>' +
+          '<div class="kt-card p-3.5"><div class="text-[11px] text-[#8E8EA1]">Iuran Ortu Lunas</div><div class="text-base sm:text-lg font-bold text-[#34D399] tabular-nums mt-0.5">' + lunasCount + ' anak</div></div>' +
+          '<div class="kt-card p-3.5"><div class="text-[11px] text-[#8E8EA1]">Iuran Ortu Cicil</div><div class="text-base sm:text-lg font-bold text-[#FBBF24] tabular-nums mt-0.5">' + cicilCount + ' anak</div></div>' +
+          '<div class="kt-card p-3.5"><div class="text-[11px] text-[#8E8EA1]">Lomba Aktif</div><div class="text-base sm:text-lg font-bold text-[#B4ABFF] tabular-nums mt-0.5">' + lombaAktifCount + ' jenis</div></div>' +
+        '</div>' +
+
+        '<div class="kt-card p-3.5 mb-4">' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
+            '<div class="min-w-0">' +
+              '<label for="lombaSearchInput" class="block text-[11px] font-semibold text-[#8E8EA1] mb-1">Pencarian</label>' +
+              '<input id="lombaSearchInput" type="search" class="kt-input text-xs sm:text-sm" placeholder="Cari nama anak, orang tua, atau no. rumah..." value="' + esc(fl.search) + '" />' +
+            '</div>' +
+            '<div class="min-w-0">' +
+              '<label for="lombaJenisFilter" class="block text-[11px] font-semibold text-[#8E8EA1] mb-1">Filter Jenis Lomba</label>' +
+              '<select id="lombaJenisFilter" class="kt-select text-xs sm:text-sm">' + lombaOpts + '</select>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="kt-card overflow-hidden">' +
+          '<div class="kt-table-wrap">' +
+            '<table class="kt-table">' +
+              '<thead><tr>' +
+                '<th>No</th>' +
+                '<th>Nama Anak</th>' +
+                '<th>Umur</th>' +
+                '<th>Orang Tua / No. Rumah</th>' +
+                '<th>Jenis Lomba</th>' +
+                '<th>Status Iuran</th>' +
+                '<th class="text-center">Checklist Hadir</th>' +
+                '<th class="text-right">Aksi</th>' +
+              '</tr></thead>' +
+              '<tbody>' + screenRows + '</tbody>' +
+            '</table>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      // PRINT-ONLY A4 ATTENDANCE SHEET
+      '<div class="kt-print-only kt-print-sheet">' +
+        '<div style="display:flex;align-items:center;justify-content:center;gap:12px;border-bottom:2px solid #111827;padding-bottom:10px;margin-bottom:14px;">' +
+          (cfg.logoUrl && /^https?:\/\//i.test(cfg.logoUrl)
+            ? '<img src="' + esc(cfg.logoUrl) + '" alt="Logo" style="width:48px;height:48px;object-fit:contain;flex-shrink:0;" />'
+            : '') +
+          '<div style="text-align:center;">' +
+            '<div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#334155;">' + esc(cfg.orgName || 'Karang Taruna') + '</div>' +
+            (cfg.orgSubtitle ? '<div style="font-size:9.5px;color:#475569;margin-top:1px;">' + esc(cfg.orgSubtitle) + '</div>' : '') +
+            '<div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:5px;">DAFTAR PESERTA &amp; ABSENSI LOMBA ANAK</div>' +
+            '<div style="font-size:11.5px;font-weight:600;color:#1e293b;margin-top:2px;">' + esc(activeEv.nama) + ' — ' + esc(lombaSubtitle) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="font-size:10px;color:#334155;margin-bottom:8px;">Total Peserta: <strong>' + viewData.pesertaItems.length + ' anak</strong> (Lunas: ' + lunasCount + ' • Cicil: ' + cicilCount + ')</div>' +
+        '<table class="kt-print-table">' +
+          '<thead><tr><th style="width:32px;text-align:center;">No</th><th>Nama Anak</th><th style="width:54px;text-align:center;">Umur</th><th>Orang Tua / No. Rumah</th><th>Jenis Lomba / Kategori</th><th style="width:74px;text-align:center;">Iuran Ortu</th><th style="width:118px;text-align:center;">Hadir / Absen</th></tr></thead>' +
+          '<tbody>' + printRows + '</tbody>' +
+        '</table>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px;text-align:center;" class="kt-avoid-break">' +
+          '<div><div style="font-size:10px;color:#334155;">Mengetahui,</div><div style="font-size:10.5px;font-weight:700;">Ketua Panitia</div><div style="height:50px;"></div><div style="border-top:1px solid #111827;width:65%;margin:0 auto;padding-top:4px;font-size:10px;">( ................................ )</div></div>' +
+          '<div><div style="font-size:10px;color:#334155;">Koordinator Lomba,</div><div style="font-size:10.5px;font-weight:700;">Panitia Lapangan</div><div style="height:50px;"></div><div style="border-top:1px solid #111827;width:65%;margin:0 auto;padding-top:4px;font-size:10px;">( ' + esc((State.data.user && State.data.user.nama) || '................................') + ' )</div></div>' +
+        '</div>' +
+        '<div class="kt-print-footer">Dicetak pada: ' + esc(printedShort) + ' • Oleh: ' + esc((State.data.user && State.data.user.nama) || '-') + '</div>' +
+      '</div>';
+
+    var sEl = $('lombaSearchInput');
+    if (sEl) {
+      sEl.addEventListener('input', Utils.debounce(function () {
+        uiFilters.lomba.search = sEl.value.trim();
+        renderLomba(false);
+      }, 360));
+    }
+  }
+
+  function paintLombaMaster(lombaList) {
+    viewData.lombaItems = lombaList || [];
+    var rows = '';
+    if (viewData.lombaItems.length === 0) {
+      rows = '<tr><td colspan="6" class="text-center py-8 text-[#8E8EA1]">Belum ada jenis lomba untuk event ini. Klik <strong>+ Tambah Lomba</strong> untuk mulai.</td></tr>';
+    } else {
+      viewData.lombaItems.forEach(function (l) {
+        var stCls = l.status === 'Aktif' ? 'kt-badge-emerald' : 'kt-badge-neutral';
+        rows +=
+          '<tr>' +
+            '<td class="font-mono text-[11px] text-[#A6A6B8] whitespace-nowrap">' + esc(l.id) + '</td>' +
+            '<td class="font-semibold text-white">' + esc(l.namaLomba) + '</td>' +
+            '<td><span class="kt-badge kt-badge-accent">' + esc(l.kategoriUmur) + '</span></td>' +
+            '<td class="tabular-nums whitespace-nowrap">' + esc(l.umurMin) + ' – ' + esc(l.umurMax) + ' thn</td>' +
+            '<td class="tabular-nums font-semibold">' + esc(l.jumlahPeserta || 0) + ' anak</td>' +
+            '<td><span class="kt-badge ' + stCls + '">' + esc(l.status) + '</span></td>' +
+            '<td class="text-right">' +
+              '<div class="flex items-center justify-end gap-1.5">' +
+                '<button type="button" class="kt-icon-btn w-8 h-8" data-action="edit-lomba" data-id="' + esc(l.id) + '" title="Edit jenis lomba">' + I.edit + '</button>' +
+                '<button type="button" class="kt-icon-btn w-8 h-8 text-[#FCA5A5] hover:bg-[#F87171]/15" data-action="del-lomba" data-id="' + esc(l.id) + '" title="' + ((l.jumlahPeserta || 0) > 0 ? 'Tutup / Nonaktifkan' : 'Hapus permanen') + '">' + I.trash + '</button>' +
+              '</div>' +
+            '</td>' +
+          '</tr>';
+      });
+    }
+
+    $('viewContainer').innerHTML =
+      '<div id="lombaViewMarker">' +
+        '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">' +
+          '<div class="inline-flex p-1 rounded-xl bg-[#141419] border border-[#24242E] self-start">' +
+            '<button type="button" class="kt-tab-btn" data-action="lomba-tab" data-tab="rekap">Rekap Peserta</button>' +
+            '<button type="button" class="kt-tab-btn active" data-action="lomba-tab" data-tab="master">Kelola Jenis Lomba</button>' +
+          '</div>' +
+          '<button type="button" class="kt-btn kt-btn-primary self-start sm:self-auto" data-action="add-lomba-modal">' + I.plus + '<span>Tambah Lomba</span></button>' +
+        '</div>' +
+        '<div class="kt-card overflow-hidden">' +
+          '<div class="p-4 border-b border-[#24242E]">' +
+            '<h4 class="text-sm font-bold text-white">Master Jenis Lomba</h4>' +
+            '<p class="text-[11px] text-[#8E8EA1] mt-0.5">Jika lomba belum memiliki peserta maka akan dihapus permanen. Jika sudah ada peserta, status otomatis diubah menjadi <strong>Nonaktif</strong> agar data peserta aman.</p>' +
+          '</div>' +
+          '<div class="kt-table-wrap">' +
+            '<table class="kt-table">' +
+              '<thead><tr>' +
+                '<th>ID Lomba</th><th>Nama Lomba</th><th>Kategori Umur</th><th>Rentang Umur</th><th>Peserta</th><th>Status</th><th class="text-right">Aksi</th>' +
+              '</tr></thead>' +
+              '<tbody>' + rows + '</tbody>' +
+            '</table>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function openLombaModal(existing) {
+    var isEdit = !!(existing && existing.id);
+    var modal = Ui.openModal({
+      title: isEdit ? 'Edit Jenis Lomba (' + existing.id + ')' : 'Tambah Jenis Lomba Baru',
+      maxWidth: '480px',
+      bodyHtml:
+        '<form id="lombaForm" class="space-y-3.5" novalidate>' +
+          '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Nama Lomba</label><input id="fLmbNama" class="kt-input" value="' + esc(isEdit ? existing.namaLomba : '') + '" placeholder="Contoh: Makan Kerupuk Mini" required /></div>' +
+          '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Kategori Umur</label><input id="fLmbKat" class="kt-input" value="' + esc(isEdit ? existing.kategoriUmur : '') + '" placeholder="Contoh: Balita / Anak-anak A" required /></div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+            '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Umur Minimal (thn)</label><input id="fLmbMin" type="number" min="0" max="99" class="kt-input tabular-nums" value="' + esc(isEdit ? existing.umurMin : 3) + '" required /></div>' +
+            '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Umur Maksimal (thn)</label><input id="fLmbMax" type="number" min="0" max="99" class="kt-input tabular-nums" value="' + esc(isEdit ? existing.umurMax : 5) + '" required /></div>' +
+          '</div>' +
+          '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Status</label><select id="fLmbStatus" class="kt-select"><option value="Aktif"' + (!isEdit || existing.status === 'Aktif' ? ' selected' : '') + '>Aktif</option><option value="Nonaktif"' + (isEdit && existing.status === 'Nonaktif' ? ' selected' : '') + '>Nonaktif / Tutup</option></select></div>' +
+          '<div id="fLmbErr" class="hidden p-2.5 rounded-xl bg-[#F87171]/10 border border-[#F87171]/30 text-[#FCA5A5] text-xs"></div>' +
+        '</form>',
+      footerHtml:
+        '<button type="button" class="kt-btn kt-btn-secondary" data-m="cancel">Batal</button>' +
+        '<button type="submit" form="lombaForm" id="fLmbSubmit" class="kt-btn kt-btn-primary">Simpan Lomba</button>'
+    });
+    modal.el.querySelector('[data-m="cancel"]').addEventListener('click', modal.close);
+    modal.el.querySelector('#lombaForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var errEl = modal.el.querySelector('#fLmbErr');
+      errEl.classList.add('hidden');
+      var payload = {
+        id: isEdit ? existing.id : '',
+        eventId: State.data.activeEventId,
+        namaLomba: modal.el.querySelector('#fLmbNama').value.trim(),
+        kategoriUmur: modal.el.querySelector('#fLmbKat').value.trim(),
+        umurMin: Number(modal.el.querySelector('#fLmbMin').value || 0),
+        umurMax: Number(modal.el.querySelector('#fLmbMax').value || 0),
+        status: modal.el.querySelector('#fLmbStatus').value
+      };
+      if (!payload.namaLomba || !payload.kategoriUmur) {
+        errEl.textContent = 'Nama Lomba dan Kategori Umur wajib diisi.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (payload.umurMax < payload.umurMin) {
+        errEl.textContent = 'Umur Maksimal harus lebih besar atau sama dengan Umur Minimal.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      var btn = modal.el.querySelector('#fLmbSubmit');
+      Ui.setButtonLoading(btn, true);
+      Api.call(isEdit ? 'updateLomba' : 'addLomba', payload)
+        .then(function (res) {
+          Ui.toast(res.message || 'Jenis lomba disimpan.', 'success');
+          State.invalidate(['lomba', 'pesertaLomba']);
+          modal.close();
+          renderLomba(true);
+        })
+        .catch(function (err) {
+          errEl.textContent = err.message || 'Gagal menyimpan lomba.';
+          errEl.classList.remove('hidden');
+        })
+        .finally(function () { Ui.setButtonLoading(btn, false, 'Simpan Lomba'); });
+    });
+  }
+
+  function openAddPesertaSusulanModal() {
+    var evId = State.data.activeEventId;
+    var wargaPromise = State.data.cache.warga
+      ? Promise.resolve(State.data.cache.warga.filter(function (w) { return w.status === 'Aktif'; }))
+      : Api.call('listWarga', { status: 'Aktif' }).then(function (r) {
+          State.data.cache.warga = r.data.items || [];
+          return State.data.cache.warga;
+        });
+
+    Promise.all([wargaPromise, fetchLombaForEvent(evId, false)])
+      .then(function (pair) {
+        var wargaList = pair[0] || [];
+        var lombaList = pair[1] || [];
+        if (wargaList.length === 0) {
+          Ui.toast('Belum ada warga aktif. Tambahkan di menu Cicilan > Master Warga.', 'warning');
+          return;
+        }
+        var activeLombaCount = lombaList.filter(function (l) { return l.status === 'Aktif'; }).length;
+        if (activeLombaCount === 0) {
+          Ui.toast('Belum ada jenis lomba aktif di event ini. Tambahkan di tab Kelola Jenis Lomba.', 'warning');
+          return;
+        }
+
+        var wargaOpts = wargaList.map(function (w) {
+          return '<option value="' + esc(w.id) + '">' + esc(w.nama) + (w.noRumah ? ' (' + esc(w.noRumah) + ')' : '') + '</option>';
+        }).join('');
+
+        var modal = Ui.openModal({
+          title: 'Daftar Peserta Lomba Susulan',
+          maxWidth: '540px',
+          bodyHtml:
+            '<form id="pesertaForm" class="space-y-3.5" novalidate>' +
+              '<div><label class="block text-xs font-semibold text-[#A6A6B8] mb-1">Orang Tua / Warga</label><select id="fPstWargaId" class="kt-select">' + wargaOpts + '</select></div>' +
+              '<p class="text-[11px] text-[#8E8EA1]">1 anak hanya boleh terdaftar di 1 lomba sesuai rentang umurnya. Status iuran orang tua ditarik otomatis.</p>' +
+              '<div id="fPstAnakRows" class="space-y-2.5"></div>' +
+              '<button type="button" id="fPstAddAnakBtn" class="kt-btn kt-btn-secondary w-full text-xs py-2">' + I.plus + '<span>Tambah Anak Lain</span></button>' +
+              '<div id="fPstErr" class="hidden p-2.5 rounded-xl bg-[#F87171]/10 border border-[#F87171]/30 text-[#FCA5A5] text-xs"></div>' +
+            '</form>',
+          footerHtml:
+            '<button type="button" class="kt-btn kt-btn-secondary" data-m="cancel">Batal</button>' +
+            '<button type="submit" form="pesertaForm" id="fPstSubmit" class="kt-btn kt-btn-primary">Simpan Pendaftaran</button>'
+        });
+
+        var anakCtrl = createAnakRowsController(
+          modal.el.querySelector('#fPstAnakRows'),
+          lombaList,
+          modal.el.querySelector('#fPstAddAnakBtn')
+        );
+        anakCtrl.addRow();
+
+        modal.el.querySelector('[data-m="cancel"]').addEventListener('click', modal.close);
+        modal.el.querySelector('#pesertaForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var errEl = modal.el.querySelector('#fPstErr');
+          errEl.classList.add('hidden');
+          var check = anakCtrl.collectAndValidate();
+          if (!check.ok) {
+            errEl.textContent = check.message;
+            errEl.classList.remove('hidden');
+            return;
+          }
+          var btn = modal.el.querySelector('#fPstSubmit');
+          Ui.setButtonLoading(btn, true);
+          Api.call('addPesertaLomba', {
+            eventId: evId,
+            idWarga: modal.el.querySelector('#fPstWargaId').value,
+            pesertaLomba: check.items
+          })
+            .then(function (res) {
+              Ui.toast(res.message || 'Peserta didaftarkan.', 'success');
+              State.invalidate(['lomba', 'pesertaLomba']);
+              modal.close();
+              renderLomba(true);
+            })
+            .catch(function (err) {
+              errEl.textContent = err.message || 'Gagal mendaftarkan peserta.';
+              errEl.classList.remove('hidden');
+            })
+            .finally(function () { Ui.setButtonLoading(btn, false, 'Simpan Pendaftaran'); });
+        });
+      })
+      .catch(function (err) {
+        Ui.toast(err.message || 'Gagal membuka form pendaftaran.', 'error');
+      });
+  }
+
+  function triggerPrintLomba() {
+    var originalTitle = document.title;
+    var restored = false;
+    function restoreTitle() {
+      if (restored) return;
+      restored = true;
+      document.title = originalTitle;
+      window.removeEventListener('afterprint', restoreTitle);
+    }
+    window.addEventListener('afterprint', restoreTitle);
+    document.title = '';
+    setTimeout(function () {
+      window.print();
+      setTimeout(restoreTitle, 1500);
+    }, 100);
   }
 
   // ========================================================================
@@ -2474,6 +3118,67 @@
       case 'export-cicilan-csv':
         exportCicilanCsv();
         break;
+      case 'lomba-tab':
+        uiFilters.lomba.tab = el.getAttribute('data-tab') || 'rekap';
+        renderLomba(false);
+        break;
+      case 'add-lomba-modal':
+        openLombaModal(null);
+        break;
+      case 'edit-lomba': {
+        var lmb = viewData.lombaItems.find(function (x) { return x.id === id; });
+        if (lmb) openLombaModal(lmb);
+        break;
+      }
+      case 'del-lomba': {
+        var dl = viewData.lombaItems.find(function (x) { return x.id === id; });
+        if (!dl) break;
+        var hasP = (dl.jumlahPeserta || 0) > 0;
+        Ui.confirmDialog({
+          title: hasP ? 'Tutup / Nonaktifkan Lomba' : 'Hapus Jenis Lomba',
+          message: hasP
+            ? ('Lomba "' + dl.namaLomba + '" sudah memiliki ' + dl.jumlahPeserta + ' peserta. Status akan diubah menjadi Nonaktif agar data peserta lama tetap aman. Lanjutkan?')
+            : ('Lomba "' + dl.namaLomba + '" belum memiliki peserta dan akan dihapus permanen. Lanjutkan?'),
+          confirmText: hasP ? 'Ya, Nonaktifkan' : 'Ya, Hapus Permanen',
+          danger: true
+        }).then(function (ok) {
+          if (!ok) return;
+          Api.call('deleteLomba', { id: id })
+            .then(function (res) {
+              Ui.toast(res.message || 'Lomba diperbarui.', 'success');
+              State.invalidate(['lomba', 'pesertaLomba']);
+              renderLomba(true);
+            })
+            .catch(function (err) { Ui.toast(err.message || 'Gagal memproses.', 'error'); });
+        });
+        break;
+      }
+      case 'add-peserta-modal':
+        openAddPesertaSusulanModal();
+        break;
+      case 'del-peserta': {
+        var dp = viewData.pesertaItems.find(function (x) { return x.id === id; });
+        if (!dp) break;
+        Ui.confirmDialog({
+          title: 'Hapus Peserta Lomba',
+          message: 'Hapus "' + dp.namaAnak + '" dari lomba "' + dp.namaLomba + '"?',
+          confirmText: 'Ya, Hapus',
+          danger: true
+        }).then(function (ok) {
+          if (!ok) return;
+          Api.call('deletePesertaLomba', { id: id })
+            .then(function (res) {
+              Ui.toast(res.message || 'Peserta dihapus.', 'success');
+              State.invalidate(['lomba', 'pesertaLomba']);
+              renderLomba(true);
+            })
+            .catch(function (err) { Ui.toast(err.message || 'Gagal menghapus peserta.', 'error'); });
+        });
+        break;
+      }
+      case 'print-lomba':
+        triggerPrintLomba();
+        break;
       case 'add-warga':
         openWargaModal(null);
         break;
@@ -2640,6 +3345,9 @@
       uiFilters.cicilan.status = ev.target.value;
       uiFilters.cicilan.page = 1;
       renderCicilan(false);
+    } else if (id === 'lombaJenisFilter') {
+      uiFilters.lomba.idLomba = ev.target.value;
+      renderLomba(false);
     }
   }
 
